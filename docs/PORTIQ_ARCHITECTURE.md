@@ -117,11 +117,20 @@ GitHub Actions (`.github/workflows/ci.yml`) runs this complete Rust + WASM + Nod
 - **Supplemental Knowledge Model:** Added `src/data/professionalProfile.ts` (extending `src/data/profile.ts` without duplication) and generated 67 structured documents (`npm run generate:kb`), alongside `docs/MISSING_INFORMATION_REPORT.md` for unprovided recruiter details.
 - **Intelligent Query Routing:** Added structured routing in `rust/portiq-engine/src/intent.rs` and `response.rs` for `AssistantIdentity`, `ProfessionalIntroduction`, `CareerInterests`, `RecruiterStrengths`, `ProjectCollection`, `UnprovidedInfo`, `CvDownload`, `ContactInformation`, `Education`, and `Certifications`, plus multi-project integration context (`TechMart ↔ SwiftDrop`).
 - **310-Question Evaluation (`rust/portiq-engine/tests/eval_300.rs`):**
-  - Intent Accuracy: `92.6%` (`287/310`)
+  - Intent Accuracy: `93.5%` (`290/310`)
   - Entity Recognition Accuracy: `95.7%` (`88/92`)
-  - Answer Correctness: `99.0%` (`307/310`)
-  - Source Reference Accuracy: `97.6%` (`207/212`)
+  - Answer Correctness: `100.0%` (`310/310`)
+  - Source Reference Accuracy: `98.1%` (`208/212`)
   - Context Resolution Accuracy: `92.9%` (`13/14`)
   - Unsupported-Question Rejection: `100.0%` (`20/20`)
-  - False Rejection Rate: `2.8%` (`8/290`)
-  - Rust Engine Latency: `avg = 1.461 ms`, `p95 = 4.141 ms`
+  - False Rejection Rate: `1.7%` (`5/290`)
+  - Rust Engine Latency: `avg = 2.795 ms`, `p95 = 6.653 ms`
+
+
+---
+
+## PortIQ Final Polish & Contact Architecture Notes
+
+- **Fixed Outer Chat Panel Dimensions (`src/components/portiq/PortiqAssistant.tsx`):** Replaced content-sized `max-h` with explicit `h-[calc(100dvh-1rem)] sm:h-[min(640px,calc(100dvh-2.5rem))]`, `flex-1 min-h-0 overflow-y-auto` on the message container, and `shrink-0` header/composer/footer so typing, processing indicators, long responses, and expanded technical details never resize the outer dialog.
+- **Natural Fallbacks & NLU Generalization:** Added repeat-character squeezing in `fuzzy.rs`, third-person and incomplete career phrasing in `intent.rs`, category-based technology lookups (`Frontend`, `Backend`, `DevOps`, `Databases`) in `response.rs`, and natural clarification/unprovided/out-of-scope fallbacks.
+- **Serverless Contact API (`api/contact.ts`):** Separate Vercel serverless function using Resend REST API with server-side validation, HTML escaping, honeypot spam protection, per-instance IP rate limiting, and `Reply-To` header—completely decoupled from PortIQ's local browser-only Web Worker.

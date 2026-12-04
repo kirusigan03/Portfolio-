@@ -352,7 +352,7 @@ function buildDocuments({
       related_entities: uniqueStrings([cert.id, cert.issuer, ...cert.skills]),
       source_reference: `src/data/certifications.ts#${cert.id}`,
       internal_url: "/#certifications",
-      external_url: cert.verificationUrl || cert.pdfUrl || null,
+      external_url: cert.verificationUrl || cert.pdfUrl || cert.previewImage || null,
     });
   }
 

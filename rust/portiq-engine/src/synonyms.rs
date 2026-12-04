@@ -40,15 +40,19 @@ const CANONICAL_VOCAB: &[&str] = &[
     "portiq",
     "kirusigan",
     "position",
+    "positions",
     "internship",
+    "internships",
     "experience",
     "projects",
     "project",
+    "portfolio",
     "skills",
     "yourself",
     "background",
     "career",
     "objectives",
+    "opportunities",
     "devops",
     "frontend",
     "backend",
@@ -57,13 +61,18 @@ const CANONICAL_VOCAB: &[&str] = &[
     "challenges",
     "strengths",
     "assistant",
+    "applying",
+    "preferred",
 ];
 
-/// Maps known aliases, short typos, compound spellings, and abbreviations to canonical tokens.
+/// Maps known aliases, short typos, informal shorthand, compound spellings, and abbreviations to canonical tokens.
 pub fn map_synonym(token: &str) -> Option<&'static str> {
     match token {
-        // Explicit short/common typos that are < 4 chars or high-frequency
         "tel" => Some("tell"),
+        "wat" | "wht" => Some("what"),
+        "u" | "ya" => Some("you"),
+        "r" => Some("are"),
+        "plz" | "pls" => Some("please"),
         "posiston" | "positon" | "postion" => Some("position"),
         "projet" | "projcts" | "proejct" => Some("project"),
         "certifcation" | "certficate" | "certficates" => Some("certifications"),
@@ -76,7 +85,6 @@ pub fn map_synonym(token: &str) -> Option<&'static str> {
         "devop" => Some("devops"),
         "resumee" => Some("cv"),
 
-        // Project aliases & domain terms
         "zentro" | "swift" => Some("swiftdrop"),
         "postgres" | "psql" | "pg" => Some("postgresql"),
         "k8s" | "kubernets" | "kubernetis" => Some("kubernetes"),
@@ -101,6 +109,7 @@ pub fn map_synonym(token: &str) -> Option<&'static str> {
         "ims" => Some("inventory"),
         "mail" | "email" | "phone" | "reach" => Some("contact"),
         "wasm" => Some("webassembly"),
+        "broker" | "brokers" => Some("kafka"),
         _ => None,
     }
 }
@@ -122,6 +131,8 @@ pub fn expand_compounds(normalized_query: &str) -> Vec<String> {
         ("rest api", "rest-api"),
         ("rest apis", "rest-api"),
         ("restful api", "rest-api"),
+        ("message broker", "kafka"),
+        ("message brokers", "kafka"),
         ("serani ai", "serani"),
         ("smart job", "smartjob"),
         ("tech mart", "techmart"),
@@ -147,15 +158,15 @@ pub fn resolve_tokens(tokens: &[String], normalized_query: &str) -> (Vec<String>
 
     for tok in tokens {
         if let Some(syn) = map_synonym(tok) {
-            if tok == "tel" || tok == "posiston" || tok == "positon" || tok == "postion"
-                || tok == "projet" || tok == "projcts" || tok == "proejct"
-                || tok == "certifcation" || tok == "certficate" || tok == "certficates"
-                || tok == "experiance" || tok == "experince" || tok == "skils"
-                || tok == "edcuation" || tok == "intership" || tok == "interships"
-                || tok == "contribtion" || tok == "architecure" || tok == "devop"
-                || tok == "resumee" || tok == "keyclock" || tok == "keycloack"
-                || tok == "kubernets" || tok == "kubernetis"
-            {
+            if matches!(
+                tok.as_str(),
+                "tel" | "posiston" | "positon" | "postion" | "projet" | "projcts"
+                    | "proejct" | "certifcation" | "certficate" | "certficates"
+                    | "experiance" | "experince" | "skils" | "edcuation"
+                    | "intership" | "interships" | "contribtion" | "architecure"
+                    | "devop" | "resumee" | "keyclock" | "keycloack"
+                    | "kubernets" | "kubernetis"
+            ) {
                 corrections.push((tok.clone(), syn.to_string()));
                 resolved.push(syn.to_string());
             } else {

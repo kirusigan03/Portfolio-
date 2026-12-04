@@ -134,8 +134,55 @@ describe("Portfolio 2.0", () => {
 
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(await screen.findByRole("button", { name: /open in email app/i }));
+    await user.click(await screen.findByRole("button", { name: /^send message$/i }));
     expect(screen.getByText(/please enter your name/i)).toBeInTheDocument();
+
+    expect(PROJECTS[PROJECTS.length - 1]?.slug).toBe("portiq");
+    const webDesignCert = CERTIFICATIONS.find((c) => c.id === "uom-web-design");
+    expect(webDesignCert?.verificationUrl).toBeUndefined();
+    expect(webDesignCert?.pdfUrl).toBe("/certificates/uom-web-design.pdf");
+  });
+
+  it("handles contact API success and failure without clearing form on error", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Service unavailable" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true, message: "Your message has been sent successfully." }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+
+    const user = userEvent.setup();
+    renderAt("/");
+
+    const nameInput = await screen.findByLabelText(/your name/i);
+    const emailInput = screen.getByLabelText(/your email/i);
+    const subjectInput = screen.getByLabelText(/^subject$/i);
+    const msgInput = screen.getByLabelText(/^message$/i);
+
+    await user.type(nameInput, "Nimal Silva");
+    await user.type(emailInput, "nimal@example.com");
+    await user.type(subjectInput, "Internship Interview");
+    await user.type(msgInput, "We would like to discuss a Software Engineering internship.");
+
+    const submitBtn = screen.getByRole("button", { name: /^send message$/i });
+    await user.click(submitBtn);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/service unavailable/i);
+    expect(nameInput).toHaveValue("Nimal Silva");
+
+    await user.click(submitBtn);
+    expect(await screen.findByRole("status")).toHaveTextContent(/sent successfully/i);
+    expect(nameInput).toHaveValue("");
+
+    fetchSpy.mockRestore();
   });
 
   it("switches light and dark themes and persists selection", async () => {

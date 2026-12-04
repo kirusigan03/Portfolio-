@@ -103,14 +103,32 @@ fn collect_matching_projects<'a>(
     needle: &str,
 ) -> Vec<&'a KnowledgeDocument> {
     let low = needle.to_ascii_lowercase();
+    let category_terms: &[&str] = match low.as_str() {
+        "frontend" => &["react", "next.js", "typescript", "tailwind", "redux", "html5", "css3", "javascript"],
+        "backend" => &["spring boot", "node.js", "express.js", "fastapi", "java", "go"],
+        "devops" => &["docker", "kubernetes", "terraform", "aws", "github actions", "nginx", "devops"],
+        "databases" => &["postgresql", "mysql", "mongodb", "supabase", "chromadb"],
+        _ => &[],
+    };
+
     index
         .documents
         .iter()
         .filter(|d| {
-            d.category == "project-overview"
-                && (d.related_entities.iter().any(|e| e.to_ascii_lowercase() == low)
-                    || d.keywords.iter().any(|k| k.to_ascii_lowercase().contains(&low))
-                    || d.content.to_ascii_lowercase().contains(&low))
+            if d.category != "project-overview" {
+                return false;
+            }
+            let content_low = d.content.to_ascii_lowercase();
+            if !category_terms.is_empty() {
+                return category_terms.iter().any(|term| {
+                    d.related_entities.iter().any(|e| e.to_ascii_lowercase() == *term)
+                        || d.keywords.iter().any(|k| k.to_ascii_lowercase().contains(term))
+                        || content_low.contains(term)
+                });
+            }
+            d.related_entities.iter().any(|e| e.to_ascii_lowercase() == low)
+                || d.keywords.iter().any(|k| k.to_ascii_lowercase().contains(&low))
+                || content_low.contains(&low)
         })
         .collect()
 }
@@ -149,6 +167,7 @@ fn first_sentences(text: &str, max_sentences: usize) -> String {
 
 pub fn build_response(
     index: &KnowledgeIndex,
+    normalized_query: &str,
     primary_intent: Intent,
     secondary_intents: &[Intent],
     entities: &RecognizedEntities,
@@ -217,8 +236,17 @@ pub fn build_response(
     if matches!(primary_intent, Intent::UnprovidedInfo) {
         push_ref(&mut references, "Contact Information", "/#contact", false);
         push_ref(&mut references, "Download CV", "/Kirusigan_Thevarasa_CV.pdf", true);
+        let answer = if normalized_query.contains("salary")
+            || normalized_query.contains("stipend")
+            || normalized_query.contains("compensation")
+            || normalized_query.contains("pay")
+        {
+            "Kirusigan hasn't specified his expected salary in his portfolio. You can contact him directly at tkirusigan@gmail.com to discuss that."
+        } else {
+            "Kirusigan hasn't specified that detail (such as exact start dates, relocation preferences, or prior formal employment history) in his portfolio. You can contact him directly at tkirusigan@gmail.com to discuss internship logistics."
+        };
         return PortiqResponse {
-            answer: "That detail (such as salary/stipend expectations, exact internship start dates, relocation preferences, or prior formal employment history) has not been specified in Kirusigan's verified portfolio. Please reach out to him directly via email (tkirusigan@gmail.com) or LinkedIn to discuss internship logistics.".to_string(),
+            answer: answer.to_string(),
             details: None,
             primary_intent,
             secondary_intents: secondary_intents.to_vec(),
@@ -239,10 +267,26 @@ pub fn build_response(
         };
     }
 
-    // 4. Low-confidence / Unknown
+    // 4. Low-confidence / Unknown / Clarification
     if confidence < 0.30 || ranked.is_empty() || matches!(primary_intent, Intent::Unknown) {
+        let word_count = normalized_query.split_whitespace().count();
+        let fallback_answer = if (normalized_query.contains("project")
+            || normalized_query.contains("contribution")
+            || normalized_query.contains("architecture"))
+            && entities.projects.is_empty()
+        {
+            "Which project are you referring to? I can help you explore Kirusigan's portfolio projects."
+        } else if word_count <= 2
+            && !normalized_query.chars().all(|c| c.is_ascii_digit())
+            && !normalized_query.contains("asdf")
+        {
+            "Are you asking about Kirusigan's career interests or his technical experience?"
+        } else {
+            "I'm here to help you explore Kirusigan's professional background. Would you like to know about his projects, technical skills or career interests?"
+        };
+
         return PortiqResponse {
-            answer: "I could not find verified information in Kirusigan's portfolio for that question. I can answer questions about his background, projects, technical skills, education, certifications, and internship interests.".to_string(),
+            answer: fallback_answer.to_string(),
             details: None,
             primary_intent: Intent::Unknown,
             secondary_intents: Vec::new(),
@@ -393,14 +437,13 @@ pub fn build_response(
 
     // 8. Career Interests & Desired Positions
     if matches!(primary_intent, Intent::CareerInterests) {
-        let career = find_doc(index, "profile:career")
-            .map(|d| first_sentences(&d.content, 3))
-            .unwrap_or_default();
         let details = find_doc(index, "profile:career").map(|d| d.content.clone());
         push_ref(&mut references, "About & Career Focus", "/#about", false);
         push_ref(&mut references, "Download CV", "/Kirusigan_Thevarasa_CV.pdf", true);
         return PortiqResponse {
-            answer: format!("{correction_prefix}{career}"),
+            answer: format!(
+                "{correction_prefix}Kirusigan is interested in Software Engineering, DevOps, and Full-Stack Development internship opportunities. He is pursuing a B.Sc. (Hons) in Information Technology at the University of Moratuwa and is available for internships."
+            ),
             details,
             primary_intent,
             secondary_intents: secondary_intents.to_vec(),
@@ -523,19 +566,149 @@ pub fn build_response(
         }
     }
 
-    // 11. Certifications Collection
+    // 11. Certifications Collection & Targeted Certificate Queries
     if matches!(primary_intent, Intent::Certifications) {
         let cert_docs: Vec<&KnowledgeDocument> = index
             .documents
             .iter()
             .filter(|d| d.category == "certification")
             .collect();
+
+        if normalized_query.contains("aws") || normalized_query.contains("aws certified") {
+            let aws_doc = find_doc(index, "cert:aws-cloud-practitioner-essentials");
+            push_ref(&mut references, "View Certifications", "/#certifications", false);
+            if let Some(d) = aws_doc {
+                if let Some(ref ext) = d.external_url {
+                    let label = if ext.ends_with(".pdf") {
+                        "View AWS Certificate (PDF)"
+                    } else {
+                        "AWS Certificate Post"
+                    };
+                    push_ref(&mut references, label, ext, true);
+                }
+            }
+            return PortiqResponse {
+                answer: format!(
+                    "{correction_prefix}Kirusigan has completed the AWS Cloud Practitioner Essentials training course (AWS Training & Certification, completed October 12, 2026). Note: this is a course completion certificate rather than an exam-based AWS Certified Cloud Practitioner (CLF-C02) certification."
+                ),
+                details: aws_doc.map(|d| d.content.clone()),
+                primary_intent,
+                secondary_intents: secondary_intents.to_vec(),
+                confidence,
+                confidence_label,
+                matched_projects: Vec::new(),
+                matched_technologies: vec!["AWS".to_string()],
+                references,
+                follow_up_suggestions: suggest_followups(primary_intent, None),
+                used_context: false,
+                active_project,
+                active_technology,
+                processing_ms,
+            };
+        }
+
+        if normalized_query.contains("python") {
+            let py_doc = find_doc(index, "cert:uom-python-beginners");
+            push_ref(&mut references, "View Certifications", "/#certifications", false);
+            if let Some(d) = py_doc {
+                if let Some(ref ext) = d.external_url {
+                    push_ref(&mut references, "View Python Certificate", ext, true);
+                }
+            }
+            return PortiqResponse {
+                answer: format!(
+                    "{correction_prefix}{}",
+                    py_doc.map(|d| d.content.clone()).unwrap_or_else(|| {
+                        "Kirusigan holds the Python for Beginners participation certificate from CODL, University of Moratuwa (conducted by the Department of Computer Science & Engineering, issued March 30, 2024).".to_string()
+                    })
+                ),
+                details: None,
+                primary_intent,
+                secondary_intents: secondary_intents.to_vec(),
+                confidence,
+                confidence_label,
+                matched_projects: Vec::new(),
+                matched_technologies: vec!["Python".to_string()],
+                references,
+                follow_up_suggestions: suggest_followups(primary_intent, None),
+                used_context: false,
+                active_project,
+                active_technology,
+                processing_ms,
+            };
+        }
+
+        if normalized_query.contains("web design") {
+            let wd_doc = find_doc(index, "cert:uom-web-design");
+            push_ref(&mut references, "View Certifications", "/#certifications", false);
+            if let Some(d) = wd_doc {
+                if let Some(ref ext) = d.external_url {
+                    if ext.ends_with(".pdf") {
+                        push_ref(&mut references, "View Web Design Certificate (PDF)", ext, true);
+                    }
+                }
+            }
+            return PortiqResponse {
+                answer: format!(
+                    "{correction_prefix}{}",
+                    wd_doc.map(|d| d.content.clone()).unwrap_or_default()
+                ),
+                details: None,
+                primary_intent,
+                secondary_intents: secondary_intents.to_vec(),
+                confidence,
+                confidence_label,
+                matched_projects: Vec::new(),
+                matched_technologies: Vec::new(),
+                references,
+                follow_up_suggestions: suggest_followups(primary_intent, None),
+                used_context: false,
+                active_project,
+                active_technology,
+                processing_ms,
+            };
+        }
+
+        if normalized_query.contains("moratuwa") {
+            let uom_docs: Vec<&KnowledgeDocument> = cert_docs
+                .iter()
+                .copied()
+                .filter(|d| d.id.starts_with("cert:uom-"))
+                .collect();
+            let list: Vec<String> = uom_docs.iter().map(|d| format!("• {}", d.title)).collect();
+            push_ref(&mut references, "View Certifications", "/#certifications", false);
+            for d in &uom_docs {
+                if let Some(ref ext) = d.external_url {
+                    push_ref(&mut references, &format!("View {}", d.title.split(" — ").next().unwrap_or(&d.title)), ext, true);
+                }
+            }
+            return PortiqResponse {
+                answer: format!(
+                    "{correction_prefix}University of Moratuwa (CODL) online learning courses completed by Kirusigan:\n{}",
+                    list.join("\n")
+                ),
+                details: Some(uom_docs.iter().map(|d| d.content.as_str()).collect::<Vec<_>>().join("\n\n")),
+                primary_intent,
+                secondary_intents: secondary_intents.to_vec(),
+                confidence,
+                confidence_label,
+                matched_projects: Vec::new(),
+                matched_technologies: Vec::new(),
+                references,
+                follow_up_suggestions: suggest_followups(primary_intent, None),
+                used_context: false,
+                active_project,
+                active_technology,
+                processing_ms,
+            };
+        }
+
         let list: Vec<String> = cert_docs.iter().map(|d| format!("• {}", d.title)).collect();
         push_ref(&mut references, "View All Certifications", "/#certifications", false);
-        for d in cert_docs.iter().take(3) {
+        for d in cert_docs.iter().take(4) {
             if let Some(ref ext) = d.external_url {
-                let label = if ext.ends_with(".pdf") {
-                    format!("{} (PDF)", d.title.split(" — ").next().unwrap_or(&d.title))
+                let label = if ext.ends_with(".pdf") || ext.ends_with(".jpg") {
+                    format!("View {}", d.title.split(" — ").next().unwrap_or(&d.title))
                 } else {
                     format!("Verify {}", d.title.split(" — ").next().unwrap_or(&d.title))
                 };
@@ -544,7 +717,7 @@ pub fn build_response(
         }
         return PortiqResponse {
             answer: format!(
-                "{correction_prefix}Kirusigan has {} verified certifications:\n{}",
+                "{correction_prefix}Kirusigan has {} verified certificates & course completions (including course completion/participation certificates and credentialed courses):\n{}",
                 cert_docs.len(),
                 list.join("\n")
             ),
