@@ -58,6 +58,14 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
         projectSlugs: ["farm2route-waypoint"],
         note: "Used in polyglot delivery microservice collaboration",
       },
+      {
+        id: "rust",
+        name: "Rust (WebAssembly)",
+        iconKey: "rust",
+        status: "project-proven",
+        projectSlugs: [],
+        note: "Powers PortIQ NLP & hybrid BM25/TF-IDF retrieval engine compiled to WebAssembly",
+      },
     ],
   },
   {

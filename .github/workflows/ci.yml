@@ -1,4 +1,4 @@
-name: Portfolio CI
+name: Portfolio & PortIQ CI
 
 on:
   push:
@@ -22,8 +22,25 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Install dependencies
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
+
+      - name: Install npm dependencies
         run: npm ci
+
+      - name: Generate PortIQ knowledge base
+        run: npm run generate:kb
+
+      - name: Run Rust NLP & retrieval unit tests
+        run: npm run test:rust
+
+      - name: Build Rust WebAssembly engine
+        run: npm run build:wasm
 
       - name: TypeScript type check
         run: npm run typecheck
@@ -31,7 +48,7 @@ jobs:
       - name: ESLint check
         run: npm run lint
 
-      - name: Run automated tests
+      - name: Run frontend Vitest suite
         run: npm run test:run
 
       - name: Build production bundle

@@ -1,14 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import { CERTIFICATIONS } from "../data/certifications";
 import { PORTFOLIO_KNOWLEDGE_BASE } from "../data/knowledgeBase";
 import { PROFILE } from "../data/profile";
 import { PROJECTS } from "../data/projects";
 import { SKILL_CATEGORIES } from "../data/skills";
+import generatedKb from "../generated/portiq-knowledge.json";
 import { buildMailtoHref, validateContactDraft } from "../services/contactService";
+import { portiqService } from "../services/portiqService";
 
 function renderAt(initialEntry = "/") {
   return render(
@@ -82,12 +84,12 @@ describe("Portfolio 2.0", () => {
     expect(await screen.findByRole("heading", { name: /Project Not Found/i })).toBeInTheDocument();
   });
 
-  it("excludes Rust and WebAssembly from skills and supports proficiency filtering", async () => {
+  it("includes Rust (WebAssembly) in skills and supports proficiency filtering", async () => {
     const user = userEvent.setup();
     renderAt("/");
 
     const allSkillNames = SKILL_CATEGORIES.flatMap((c) => c.items.map((i) => i.name.toLowerCase()));
-    expect(allSkillNames.some((n) => n.includes("rust") || n.includes("webassembly"))).toBe(false);
+    expect(allSkillNames.some((n) => n.includes("rust"))).toBe(true);
 
     const skillsSection = await screen.findByRole("heading", { name: /Verified engineering stack/i });
     const sectionRoot = skillsSection.closest("section")!;
@@ -152,11 +154,62 @@ describe("Portfolio 2.0", () => {
     expect(window.localStorage.getItem("kirusigan-portfolio-theme")).toBe("light");
   });
 
-  it("exports structured PortIQ knowledge base records for all portfolio entities", () => {
+  it("exports structured PortIQ knowledge base records and generated JSON", () => {
     const projectRecords = PORTFOLIO_KNOWLEDGE_BASE.filter((r) => r.kind === "project");
     const certRecords = PORTFOLIO_KNOWLEDGE_BASE.filter((r) => r.kind === "certification");
 
     expect(projectRecords).toHaveLength(PROJECTS.length);
     expect(certRecords).toHaveLength(CERTIFICATIONS.length);
+    expect(generatedKb.documentCount).toBeGreaterThanOrEqual(50);
+    expect(generatedKb.documents.some((d) => d.id === "project:swiftdrop:contributions")).toBe(true);
+  });
+
+  it("opens PortIQ assistant, submits a question, and renders grounded references", async () => {
+    const initSpy = vi.spyOn(portiqService, "init").mockResolvedValue(61);
+    const askSpy = vi.spyOn(portiqService, "ask").mockResolvedValue({
+      answer: "Configured Dockerized Keycloak authentication and merchant webhooks in SwiftDrop.",
+      details: "Built Identity & Partner services and HMAC-SHA256 webhook verification.",
+      primary_intent: "individual_contribution",
+      secondary_intents: ["project_overview"],
+      confidence: 0.92,
+      confidence_label: "high",
+      matched_projects: ["swiftdrop"],
+      matched_technologies: ["Keycloak"],
+      references: [
+        { label: "SwiftDrop Case Study", url: "/projects/swiftdrop", is_external: false },
+        { label: "GitHub Repository", url: "https://github.com/pirathee587/Zentro", is_external: true },
+      ],
+      follow_up_suggestions: ["What technologies were used in SwiftDrop (Zentro)?"],
+      used_context: false,
+      active_project: "swiftdrop",
+      active_technology: "Keycloak",
+      processing_ms: 1.4,
+    });
+
+    const user = userEvent.setup();
+    renderAt("/");
+
+    const trigger = await screen.findByRole("button", {
+      name: /open portiq intelligent portfolio assistant/i,
+    });
+    await user.click(trigger);
+
+    const dialog = await screen.findByRole("dialog", {
+      name: /portiq intelligent portfolio assistant/i,
+    });
+    const input = within(dialog).getByLabelText(/ask portiq a question/i);
+    await user.type(input, "What was your contribution to SwiftDrop?");
+    await user.click(within(dialog).getByRole("button", { name: /send question to portiq/i }));
+
+    expect(
+      await within(dialog).findByText(/Configured Dockerized Keycloak authentication/i)
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /GitHub Repository/i })).toHaveAttribute(
+      "href",
+      "https://github.com/pirathee587/Zentro"
+    );
+
+    initSpy.mockRestore();
+    askSpy.mockRestore();
   });
 });
