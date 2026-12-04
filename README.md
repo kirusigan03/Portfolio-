@@ -1,105 +1,47 @@
-# Kirusigan Thevarasa — Portfolio
+# Kirusigan Thevarasa — Portfolio 2.0
 
-A modern personal portfolio built with **React + Vite + Tailwind CSS**.
+Modern, responsive Software Engineering and DevOps portfolio built with **React 18**, **TypeScript**, **Vite**, and **Tailwind CSS**, hosted on Vercel.
 
-It showcases:
-- Professional summary and contact links
-- Selected projects (SmartJob, Serani AI, NextGen, Inventory Management System)
-- Technical skills grouped by domain
-- Education and certifications
-- Resume download
-- Contact form integration (Formspree)
+## Highlights
 
----
+- **Structured Engineering Case Studies**: Dedicated detail pages (`/projects/:slug`) covering problem statements, architecture, individual vs. team contributions, security, testing, and live demos/repositories.
+- **Technical Skills & Project Mapping**: Categorized skills with official brand icons, project cross-links, and clear distinction between project-proven technologies and active learning areas.
+- **Education & Verified Certifications**: University of Moratuwa academic modules, credential verification links, and in-page certificate viewer modal.
+- **Themes & Accessibility**: Light, Dark, and System theme switching, keyboard navigation, semantic landmarks, and reduced-motion support.
+- **PortIQ-Ready Data Architecture**: Centralized typed data in `src/data/` and normalized records in `src/data/knowledgeBase.ts` ready for future assistant integration.
 
-## Tech stack
+## Project Structure
 
-- **Frontend:** React 18, Vite 5
-- **Styling:** Tailwind CSS 3, custom animations, glassmorphism UI
-- **Icons:** lucide-react
-- **Build tooling:** PostCSS, Autoprefixer
+```text
+├── .github/workflows/ci.yml      # TypeScript, ESLint, Vitest, and build CI
+├── public/
+│   ├── certificates/             # Verified certificate PDFs
+│   ├── Kirusigan_Thevarasa_CV.pdf
+│   ├── robots.txt
+│   └── sitemap.xml
+├── src/
+│   ├── assets/                   # WebP profile, project, and certificate images
+│   ├── components/               # Reusable UI, navigation, home sections, project cards
+│   ├── data/                     # Centralized profile, projects, skills, education, certs, KB
+│   ├── hooks/                    # Theme, active section, and SEO meta hooks
+│   ├── layouts/                  # Main page layout with skip link, header, and footer
+│   ├── pages/                    # HomePage, lazy ProjectDetailPage, NotFoundPage
+│   ├── services/                 # Contact validation and mailto builder
+│   ├── styles/                   # Fonts and Tailwind configuration
+│   ├── test/                     # Vitest + Testing Library setup and specs
+│   ├── types/                    # Portfolio TypeScript interfaces
+│   └── utils/                    # JSON-LD structured data helpers
+└── vercel.json                   # SPA routing rewrites and asset cache headers
+```
 
----
-
-## Run locally
+## Scripts
 
 ```bash
 npm install
-npm run dev
-```
-
-Open: `http://localhost:5173`
-
----
-
-## Build for production
-
-```bash
-npm run build
-npm run preview
-```
-
-- Production output is generated in `dist/`.
-- You can deploy `dist/` to platforms like **Vercel** or **Netlify**.
-
----
-
-## Customize portfolio content
-
-Main content is managed in:
-- `src/App.jsx`
-
-Update these sections directly in `App.jsx`:
-- `PROJECTS`
-- `SKILL_GROUPS`
-- `EDUCATION`
-- `CERTIFICATIONS`
-- `CONTACT`
-
-Static assets:
-- `src/assets/profile.jpg`
-- `src/assets/serani.jpg`
-- `src/assets/nextgen.jpg`
-- `public/Kirusigan_Thevarasa_CV.pdf`
-
----
-
-## Contact form setup (Formspree)
-
-To receive messages directly to your email:
-
-1. Create a free form at [Formspree](https://formspree.io/).
-2. Copy your endpoint (example: `https://formspree.io/f/abcdwxyz`).
-3. In `src/App.jsx`, replace:
-   - `FORM_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID"`
-4. Restart the dev server and test the form.
-
----
-
-## Available scripts
-
-```bash
-npm run dev      # start development server
-npm run build    # create production build
-npm run preview  # preview production build
-```
-
----
-
-## Project structure
-
-```text
-.
-├── public/
-│   └── Kirusigan_Thevarasa_CV.pdf
-├── src/
-│   ├── assets/
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-├── index.html
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-└── vite.config.js
+npm run dev        # Start Vite dev server
+npm run typecheck  # Run TypeScript compiler checks
+npm run lint       # Run ESLint
+npm run test:run   # Run Vitest unit & integration tests
+npm run build      # Typecheck and build production bundle to dist/
+npm run preview    # Preview production bundle locally
 ```

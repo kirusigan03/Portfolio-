@@ -1,0 +1,66 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply font-body bg-white text-slate-900 antialiased selection:bg-brand-600 selection:text-white;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    @apply bg-navy-950 text-slate-100;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+
+  .dark :focus-visible {
+    @apply outline-sky-400;
+  }
+}
+
+@layer utilities {
+  .surface-card {
+    @apply bg-white dark:bg-navy-900 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-sm;
+  }
+
+  .surface-subtle {
+    @apply bg-slate-50 dark:bg-navy-800/70 border border-slate-200/80 dark:border-slate-800 rounded-lg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
