@@ -176,32 +176,37 @@ pub fn classify_intents(
             "opportunity",
             "applying",
         ],
-    ) || contains_any(
-        normalized_query,
-        &[
-            "what position",
-            "what positions",
-            "what job",
-            "kind of job",
-            "what role",
-            "which role",
-            "which roles",
-            "preferred role",
-            "preferred job",
-            "career path",
-            "job are you looking",
-            "looking for",
-            "kind of developer",
-            "type of developer",
-            "interested in devops",
-            "interested in software",
-            "do you want",
-            "does he want",
-            "he wants",
-            "he want",
-            "is he looking",
-        ],
-    )) && entities.projects.is_empty()
+    ) || (has_any(tokens, &["job", "jobs", "role", "roles"])
+        && has_any(
+            tokens,
+            &["want", "wants", "looking", "interested", "seeking", "applying", "preferred", "what", "which"],
+        ))
+        || contains_any(
+            normalized_query,
+            &[
+                "what position",
+                "what positions",
+                "what job",
+                "kind of job",
+                "what role",
+                "which role",
+                "which roles",
+                "preferred role",
+                "preferred job",
+                "career path",
+                "job are you looking",
+                "looking for",
+                "kind of developer",
+                "type of developer",
+                "interested in devops",
+                "interested in software",
+                "do you want",
+                "does he want",
+                "he wants",
+                "he want",
+                "is he looking",
+            ],
+        )) && entities.projects.is_empty()
     {
         add(Intent::CareerInterests, 12);
     }

@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-12-04T14:14:29.480Z",
+  "generatedAt": "2026-12-04T14:35:02.321Z",
   "documentCount": 67,
   "documents": [
     {
@@ -2649,7 +2649,7 @@
       ],
       "source_reference": "src/data/certifications.ts#aws-cloud-practitioner-essentials",
       "internal_url": "/#certifications",
-      "external_url": null
+      "external_url": "/certificates/aws-cloud-practitioner-essentials.pdf"
     },
     {
       "id": "cert:ibm-git-github",
@@ -2792,7 +2792,7 @@
       ],
       "source_reference": "src/data/certifications.ts#sololearn-c-intermediate",
       "internal_url": "/#certifications",
-      "external_url": null
+      "external_url": "/src/assets/certificates/sololearn-c-intermediate.webp"
     },
     {
       "id": "cert:uom-web-design",
@@ -2848,7 +2848,7 @@
       ],
       "source_reference": "src/data/certifications.ts#uom-python-beginners",
       "internal_url": "/#certifications",
-      "external_url": null
+      "external_url": "/certificates/python-for-beginners.jpg"
     },
     {
       "id": "portiq:identity",

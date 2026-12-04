@@ -235,6 +235,15 @@ mod tests {
             "what possistents he wants?",
             "What positions does he want?",
             "What is his preferred career path?",
+            "wat jobs u want",
+            "wht job u want",
+            "wat role he wants",
+            "which job he looking for",
+            "what internship u want",
+            "what position r u looking for",
+            "what job is he interested in",
+            "wat kind of dev job he wants",
+            "are u looking for devops role",
         ] {
             e.reset_context();
             let r = e.query_internal(q, 0.0);
@@ -261,11 +270,13 @@ mod tests {
         let aws = e.query_internal("Are you AWS Certified?", 0.0);
         assert_eq!(aws.primary_intent, Intent::Certifications);
         assert!(aws.answer.contains("course completion certificate"));
+        assert!(aws.references.iter().any(|r| r.url == "/certificates/aws-cloud-practitioner-essentials.pdf"));
 
         e.reset_context();
         let py = e.query_internal("When was your Python certificate issued?", 0.0);
         assert_eq!(py.primary_intent, Intent::Certifications);
         assert!(py.answer.contains("March 30, 2024"));
+        assert!(py.references.iter().any(|r| r.url == "/certificates/python-for-beginners.jpg"));
 
         e.reset_context();
         let wd = e.query_internal("Show me your Web Design certificate.", 0.0);

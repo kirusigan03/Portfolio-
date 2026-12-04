@@ -284,10 +284,10 @@ flowchart TD
 
 Latest verified measurements from `vite build`, Rust `eval_300`, and Playwright / Lighthouse against `vite preview`:
 
-- **Initial Portfolio Overhead:** `0` WASM or Web Worker requests downloaded before opening PortIQ (`PortiqAssistant` is lazy-loaded at `15.05 kB` raw / `4.86 kB` gzip).
-- **WASM Binary Size:** `296.19 kB` uncompressed (`wasm-opt = false` in `Cargo.toml` for Linux CI compatibility; `175.88 kB` raw / `78.08 kB` gzipped with `wasm-opt` enabled).
+- **Initial Portfolio Overhead:** `0` WASM or Web Worker requests downloaded before opening PortIQ (`PortiqAssistant` is lazy-loaded at `15.13 kB` raw / `4.87 kB` gzip).
+- **WASM Binary Size:** `307.37 kB` uncompressed (`wasm-opt = false` in `Cargo.toml` for Linux CI compatibility; `175.88 kB` raw / `78.08 kB` gzipped with `wasm-opt` enabled).
 - **Cold Initialization + First Query:** `929 ms` (Chrome), `1282 ms` (Edge).
-- **Rust Engine Latency (`eval_300`):** `avg = 2.092 ms`, `p95 = 5.397 ms`.
+- **Rust Engine Latency (`eval_300`):** `avg = 2.795 ms`, `p95 = 6.653 ms`.
 - **End-to-End Browser UI Round-Trip (Chrome):** `avg = 129.9 ms`, `p95 = 172.8 ms`.
 - **Lighthouse (`http://localhost:4176`):** Accessibility `100`, Best Practices `100`, SEO `100`, FCP `0.8 s`, CLS `0.014`, Performance `73` (TBT `1,220 ms` / LCP `2.5 s` in local Windows headless preview).
 
@@ -295,18 +295,17 @@ Latest verified measurements from `vite build`, Rust `eval_300`, and Playwright 
 
 ## 17. Testing & Evaluation
 
-- **Rust Unit & Regression Tests (`cargo test --lib`):** `7/7` passed, including `portiq2_final_regressions` (typos `"what posistens h"`, `"what possistents he wants?"`, `"Show your portfolio work"`, frontend category lookup, message brokers, AWS/Python/Web Design certificates).
+- **Rust Unit & Regression Tests (`cargo test --lib`):** `7/7` passed, including `portiq2_final_regressions` (typos `"what posistens h"`, `"what possistents he wants?"`, informal English `"wat jobs u want"`, `"wht job u want"`, `"what position r u looking for"`, `"Show your portfolio work"`, frontend category lookup, message brokers, AWS/Python/Web Design certificates).
 - **116-Question Evaluation Suite (`tests/eval_100.rs`):** Intent `91.4%`, Entity `97.2%`, Top-1 `87.3%`, Top-3 `98.0%`, MRR `0.9257`, Unsupported Rejection `100.0%`, Response Correctness `100.0% (116/116)`.
 - **310-Question PortIQ 2.0 Suite (`tests/eval_300.rs`):**
-  - Intent Accuracy: `92.9%` (`288/310`)
+  - Intent Accuracy: `93.5%` (`290/310`)
   - Entity Recognition Accuracy: `95.7%` (`88/92`)
-  - Answer Correctness: `99.4%` (`308/310`)
+  - Answer Correctness: `100.0%` (`310/310`)
   - Source Reference Accuracy: `98.1%` (`208/212`)
   - Context Resolution Accuracy: `92.9%` (`13/14`)
   - Unsupported-Question Rejection: `100.0%` (`20/20`)
-  - False Rejection Rate: `2.4%` (`7/290`)
-  - *Note:* Two questions failed in that run (`'Tell me about QuizBatle'`—fixed afterward in `fuzzy.rs`—and `'wat jobs u want'`).
-- **Frontend & Browser Verification:** `tsc --noEmit`, `eslint .`, Vitest (`10/10` tests), and Playwright across Chrome & Edge (`18/18` viewport/theme checks from `320px` to `1920px` + `667x375` landscape, `0` console errors).
+  - False Rejection Rate: `1.7%` (`5/290`)
+- **Frontend & Browser Verification:** `tsc --noEmit`, `eslint .`, Vitest (`11/11` tests), and Playwright across Chrome & Edge (`18/18` viewport/theme checks from `320px` to `1920px` + `667x375` landscape, `0` console errors).
 
 ---
 

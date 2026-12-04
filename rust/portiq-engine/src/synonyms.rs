@@ -65,10 +65,14 @@ const CANONICAL_VOCAB: &[&str] = &[
     "preferred",
 ];
 
-/// Maps known aliases, short typos, compound spellings, and abbreviations to canonical tokens.
+/// Maps known aliases, short typos, informal shorthand, compound spellings, and abbreviations to canonical tokens.
 pub fn map_synonym(token: &str) -> Option<&'static str> {
     match token {
         "tel" => Some("tell"),
+        "wat" | "wht" => Some("what"),
+        "u" | "ya" => Some("you"),
+        "r" => Some("are"),
+        "plz" | "pls" => Some("please"),
         "posiston" | "positon" | "postion" => Some("position"),
         "projet" | "projcts" | "proejct" => Some("project"),
         "certifcation" | "certficate" | "certficates" => Some("certifications"),
