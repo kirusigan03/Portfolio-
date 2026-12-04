@@ -125,3 +125,12 @@ GitHub Actions (`.github/workflows/ci.yml`) runs this complete Rust + WASM + Nod
   - Unsupported-Question Rejection: `100.0%` (`20/20`)
   - False Rejection Rate: `2.8%` (`8/290`)
   - Rust Engine Latency: `avg = 1.461 ms`, `p95 = 4.141 ms`
+
+
+---
+
+## PortIQ Final Polish & Contact Architecture Notes
+
+- **Fixed Outer Chat Panel Dimensions (`src/components/portiq/PortiqAssistant.tsx`):** Replaced content-sized `max-h` with explicit `h-[calc(100dvh-1rem)] sm:h-[min(640px,calc(100dvh-2.5rem))]`, `flex-1 min-h-0 overflow-y-auto` on the message container, and `shrink-0` header/composer/footer so typing, processing indicators, long responses, and expanded technical details never resize the outer dialog.
+- **Natural Fallbacks & NLU Generalization:** Added repeat-character squeezing in `fuzzy.rs`, third-person and incomplete career phrasing in `intent.rs`, category-based technology lookups (`Frontend`, `Backend`, `DevOps`, `Databases`) in `response.rs`, and natural clarification/unprovided/out-of-scope fallbacks.
+- **Serverless Contact API (`api/contact.ts`):** Separate Vercel serverless function using Resend REST API with server-side validation, HTML escaping, honeypot spam protection, per-instance IP rate limiting, and `Reply-To` header—completely decoupled from PortIQ's local browser-only Web Worker.

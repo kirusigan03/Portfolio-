@@ -172,15 +172,23 @@ pub fn classify_intents(
             "preferred",
             "available",
             "hiring",
+            "opportunities",
+            "opportunity",
+            "applying",
         ],
     ) || contains_any(
         normalized_query,
         &[
             "what position",
+            "what positions",
             "what job",
+            "kind of job",
             "what role",
+            "which role",
+            "which roles",
             "preferred role",
             "preferred job",
+            "career path",
             "job are you looking",
             "looking for",
             "kind of developer",
@@ -188,10 +196,14 @@ pub fn classify_intents(
             "interested in devops",
             "interested in software",
             "do you want",
+            "does he want",
+            "he wants",
+            "he want",
+            "is he looking",
         ],
     )) && entities.projects.is_empty()
     {
-        add(Intent::CareerInterests, 11);
+        add(Intent::CareerInterests, 12);
     }
 
     // 7. Recruiter Strengths & Behavioral Questions
@@ -233,8 +245,12 @@ pub fn classify_intents(
     }
 
     // 10. Certifications & Education
-    if has_any(tokens, &["certifications", "certificate", "certified", "coursera", "sololearn"]) {
-        add(Intent::Certifications, 11);
+    if has_any(tokens, &["certifications", "certificate", "certified", "coursera", "sololearn"])
+        || ((has_any(tokens, &["aws", "python", "courses", "course", "issued"])
+            || contains_any(normalized_query, &["web design"]))
+            && has_any(tokens, &["certificate", "certifications", "certified", "course", "courses", "completed", "issued", "view", "show"]))
+    {
+        add(Intent::Certifications, 12);
     }
     if !normalized_query.contains("case study")
         && has_any(
@@ -328,7 +344,9 @@ pub fn classify_intents(
                 normalized_query,
                 &[
                     "your work",
+                    "portfolio work",
                     "show me your work",
+                    "show your work",
                     "what have you built",
                     "what have you developed",
                     "about your project",

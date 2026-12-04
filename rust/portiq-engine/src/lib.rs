@@ -100,6 +100,7 @@ impl EngineCore {
 
         build_response(
             &self.index,
+            &normalized,
             primary_intent,
             &secondary_intents,
             &entities,
@@ -222,5 +223,53 @@ mod tests {
         let resp = e.query_internal("What is the weather on Mars tomorrow?", 0.0);
         assert_eq!(resp.primary_intent, Intent::Unknown);
         assert_eq!(resp.confidence_label, "low");
+        assert!(!resp.answer.contains("could not find"));
+    }
+
+    #[test]
+    fn portiq2_final_regressions() {
+        let mut e = engine();
+
+        for q in [
+            "what posistens h",
+            "what possistents he wants?",
+            "What positions does he want?",
+            "What is his preferred career path?",
+        ] {
+            e.reset_context();
+            let r = e.query_internal(q, 0.0);
+            assert_eq!(r.primary_intent, Intent::CareerInterests, "Failed career intent for: {q}");
+            assert!(r.answer.contains("Software Engineering") && r.answer.contains("DevOps"));
+        }
+
+        e.reset_context();
+        let work = e.query_internal("Show your portfolio work", 0.0);
+        assert_eq!(work.primary_intent, Intent::ProjectCollection);
+        assert!(work.answer.contains("SwiftDrop"));
+
+        e.reset_context();
+        let fe = e.query_internal("Which projects demonstrate your frontend skills?", 0.0);
+        assert_eq!(fe.primary_intent, Intent::TechnologyToProjectLookup);
+        assert!(fe.answer.contains("SwiftDrop") && fe.answer.contains("TechMart"));
+
+        e.reset_context();
+        let brokers = e.query_internal("What message brokers has Kirusigan used?", 0.0);
+        assert_ne!(brokers.primary_intent, Intent::Unknown);
+        assert!(brokers.answer.to_ascii_lowercase().contains("kafka") || brokers.answer.to_ascii_lowercase().contains("rabbitmq"));
+
+        e.reset_context();
+        let aws = e.query_internal("Are you AWS Certified?", 0.0);
+        assert_eq!(aws.primary_intent, Intent::Certifications);
+        assert!(aws.answer.contains("course completion certificate"));
+
+        e.reset_context();
+        let py = e.query_internal("When was your Python certificate issued?", 0.0);
+        assert_eq!(py.primary_intent, Intent::Certifications);
+        assert!(py.answer.contains("March 30, 2024"));
+
+        e.reset_context();
+        let wd = e.query_internal("Show me your Web Design certificate.", 0.0);
+        assert_eq!(wd.primary_intent, Intent::Certifications);
+        assert!(!wd.references.iter().any(|r| r.url.contains("open.uom.lk/verify")));
     }
 }

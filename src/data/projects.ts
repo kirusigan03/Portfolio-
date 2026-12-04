@@ -24,117 +24,6 @@ export const PROJECT_CATEGORIES: readonly ("All" | ProjectCategory)[] = [
 
 export const PROJECTS: Project[] = [
   {
-    id: "portiq",
-    slug: "portiq",
-    title: "PortIQ – Intelligent Portfolio Assistant",
-    subtitle: "AI / NLP / Systems Engineering · Rust & WebAssembly Retrieval Engine",
-    primaryCategory: "AI",
-    categories: ["AI", "Web Applications"],
-    featured: true,
-    teamType: "Individual Project",
-    shortDescription:
-      "Client-side Rust and WebAssembly NLP & hybrid information retrieval engine (BM25 + TF-IDF cosine + fuzzy matching) running in a Web Worker over a build-time portfolio knowledge base.",
-    overview:
-      "PortIQ (Beyond the Résumé.) is a zero-backend, deterministic natural-language portfolio assistant embedded directly in this website. Rather than calling an external LLM API or using a hardcoded FAQ, it compiles a modular Rust NLP and hybrid retrieval engine to WebAssembly, executes inside a dedicated Web Worker, and grounds every answer in the portfolio's automatically generated knowledge base.",
-    problemStatement:
-      "Recruiters and technical interviewers often want quick, specific answers—such as individual contributions in group projects, security trade-offs, or technology-to-project mappings—without reading nine full case studies or relying on paid external LLM APIs that risk hallucination.",
-    proposedSolution:
-      "Built a 17-module Rust information retrieval crate compiled via wasm-pack to WebAssembly and executed off the main thread in a Web Worker. A build-time Node/esbuild script automatically compiles centralized TypeScript portfolio data into 61+ structured knowledge documents so PortIQ stays synchronized on every build.",
-    features: [
-      "Deterministic NLP pipeline: normalization, tokenization, intent-preserving stop-word filtering, Levenshtein fuzzy typo correction, and domain synonym expansion",
-      "Multi-intent classification across 23 intents and entity recognition for projects, technologies, and categories",
-      "Hybrid ranking fusing normalized BM25 (k1=1.5, b=0.75), sparse TF-IDF cosine similarity, entity boosts, and intent-category boosts",
-      "Session-scoped conversation context resolving follow-up questions while overriding cleanly on explicit topic switches",
-      "Lazy-loaded Web Worker execution keeping initial portfolio load fast and guaranteeing zero external API calls",
-    ],
-    techStack: [
-      "Rust",
-      "WebAssembly",
-      "wasm-bindgen",
-      "wasm-pack",
-      "Serde",
-      "Web Workers",
-      "TypeScript",
-      "React 18",
-      "Tailwind CSS",
-      "Vite",
-    ],
-    architecture: {
-      summary:
-        "The React chat UI communicates asynchronously with a TypeScript chat service that manages a dedicated Web Worker. Inside the worker, the compiled Rust WebAssembly module builds the inverted index and TF-IDF vectors once at initialization and serves ranked, context-aware responses.",
-      communicationPatterns: [
-        "Lazy module loading: WASM binary and worker chunk are fetched only when the user opens PortIQ",
-        "Typed postMessage RPC between main-thread TypeScript service and Web Worker",
-        "Build-time knowledge generation (scripts/generate-knowledge-base.mjs) reading src/data/* directly",
-      ],
-      layers: [
-        {
-          layer: "React UI & Chat Service",
-          components: ["PortiqAssistant.tsx", "portiqService.ts", "localStorage preferences"],
-          description:
-            "Accessible responsive chat drawer (320px–1920px), starter/follow-up chips, safe text rendering, and retrieval diagnostics toggle.",
-        },
-        {
-          layer: "Web Worker Runtime",
-          components: ["portiq.worker.ts", "portiq-knowledge.json"],
-          description:
-            "Loads the WebAssembly binary off the main thread, initializes PortiqEngine once, and times query execution.",
-        },
-        {
-          layer: "Rust NLP & Retrieval Core",
-          components: ["normalizer/tokenizer/fuzzy/synonyms", "intent & entities", "BM25 + TF-IDF + context + response"],
-          description:
-            "Performs all text processing, hybrid ranking, confidence gating, and grounded response synthesis inside Rust.",
-        },
-      ],
-    },
-    individualContributions: [
-      "Designed and implemented the entire 17-module Rust NLP and hybrid retrieval crate (BM25, TF-IDF cosine similarity, Levenshtein fuzzy matching, 23-intent classifier, entity recognizer, and conversation context manager).",
-      "Created the automated build-time knowledge base generator (scripts/generate-knowledge-base.mjs) using esbuild to eliminate duplicate data maintenance.",
-      "Implemented the Web Worker, TypeScript chat service, and responsive React chat interface with retrieval diagnostics and zero main-thread blocking.",
-      "Authored a 116-question held-out evaluation suite in Rust and verified browser performance, memory stability, XSS safety, and responsiveness.",
-    ],
-    challenges: [
-      {
-        challenge:
-          "Preventing single-token incidental overlaps on out-of-scope questions from passing confidence thresholds.",
-        solution:
-          "Replaced naive normalized BM25 gating with combined TF-IDF cosine and intent-aware confidence gating, achieving 100% unsupported-question rejection on the held-out evaluation set.",
-      },
-      {
-        challenge:
-          "Keeping initial portfolio page load fast while shipping a Rust WebAssembly engine and full knowledge index.",
-        solution:
-          "Code-split PortiqAssistant with React.lazy and isolated WASM/JSON loading inside a Web Worker initialized only on first open (0 WASM bytes downloaded on initial load).",
-      },
-    ],
-    securityImplementation: [
-      "100% client-side execution inside the browser Web Worker with zero external API calls or user telemetry",
-      "Strict React text-node rendering (no dangerouslySetInnerHTML) neutralizing XSS payloads and 500-character input caps",
-      "Knowledge base strictly scoped to verified public portfolio data—no credentials, private files, or unpublished records",
-    ],
-    testingAndValidation: [
-      "116-question held-out Rust evaluation suite: 90.5% intent accuracy, 98.6% entity accuracy, 86.3% Top-1 / 97.1% Top-3 retrieval, 0.9112 MRR, 100% unsupported rejection, and 100% response correctness",
-      "Verified 175.88 kB uncompressed (78.08 kB gzipped) WASM binary, 533 ms cold init (Chrome) / 618 ms (Edge), and 54.7 ms avg / 82.6 ms p95 UI round-trip latency",
-      "Verified 0 horizontal overflows and 0 console errors across 320px–1920px Light/Dark and mobile landscape viewports",
-    ],
-    screenshots: [
-      {
-        src: portiqDesktopImg,
-        alt: "PortIQ assistant open on desktop showing Rust/WASM retrieval diagnostics and SwiftDrop links",
-        caption: "PortIQ running in desktop Light mode with retrieval diagnostics (0.3–0.5 ms WASM execution).",
-      },
-      {
-        src: portiqMobileImg,
-        alt: "PortIQ assistant on mobile dark mode showing context-resolved follow-up links",
-        caption: "PortIQ mobile Dark mode (390px) with context-aware follow-up resolution.",
-        isMobile: true,
-      },
-    ],
-    githubUrl: "https://github.com/kirusigan03/Portfolio-",
-    liveDemoUrl: "https://kirusigan.vercel.app",
-  },
-  {
     id: "swiftdrop",
     slug: "swiftdrop",
     title: "SwiftDrop (Zentro) – Enterprise Logistics Platform",
@@ -1073,6 +962,117 @@ export const PROJECTS: Project[] = [
       },
     ],
     githubUrl: "https://github.com/pirathee587/Farm2Route_Waypoint",
+  },
+  {
+    id: "portiq",
+    slug: "portiq",
+    title: "PortIQ – Intelligent Portfolio Assistant",
+    subtitle: "AI / NLP / Systems Engineering · Rust & WebAssembly Retrieval Engine",
+    primaryCategory: "AI",
+    categories: ["AI", "Web Applications"],
+    featured: true,
+    teamType: "Individual Project",
+    shortDescription:
+      "Client-side Rust and WebAssembly NLP & hybrid information retrieval engine (BM25 + TF-IDF cosine + fuzzy matching) running in a Web Worker over a build-time portfolio knowledge base.",
+    overview:
+      "PortIQ (Beyond the Résumé.) is a zero-backend, deterministic natural-language portfolio assistant embedded directly in this website. Rather than calling an external LLM API or using a hardcoded FAQ, it compiles a modular Rust NLP and hybrid retrieval engine to WebAssembly, executes inside a dedicated Web Worker, and grounds every answer in the portfolio's automatically generated knowledge base.",
+    problemStatement:
+      "Recruiters and technical interviewers often want quick, specific answers—such as individual contributions in group projects, security trade-offs, or technology-to-project mappings—without reading nine full case studies or relying on paid external LLM APIs that risk hallucination.",
+    proposedSolution:
+      "Built a 17-module Rust information retrieval crate compiled via wasm-pack to WebAssembly and executed off the main thread in a Web Worker. A build-time Node/esbuild script automatically compiles centralized TypeScript portfolio data into 61+ structured knowledge documents so PortIQ stays synchronized on every build.",
+    features: [
+      "Deterministic NLP pipeline: normalization, tokenization, intent-preserving stop-word filtering, Levenshtein fuzzy typo correction, and domain synonym expansion",
+      "Multi-intent classification across 23 intents and entity recognition for projects, technologies, and categories",
+      "Hybrid ranking fusing normalized BM25 (k1=1.5, b=0.75), sparse TF-IDF cosine similarity, entity boosts, and intent-category boosts",
+      "Session-scoped conversation context resolving follow-up questions while overriding cleanly on explicit topic switches",
+      "Lazy-loaded Web Worker execution keeping initial portfolio load fast and guaranteeing zero external API calls",
+    ],
+    techStack: [
+      "Rust",
+      "WebAssembly",
+      "wasm-bindgen",
+      "wasm-pack",
+      "Serde",
+      "Web Workers",
+      "TypeScript",
+      "React 18",
+      "Tailwind CSS",
+      "Vite",
+    ],
+    architecture: {
+      summary:
+        "The React chat UI communicates asynchronously with a TypeScript chat service that manages a dedicated Web Worker. Inside the worker, the compiled Rust WebAssembly module builds the inverted index and TF-IDF vectors once at initialization and serves ranked, context-aware responses.",
+      communicationPatterns: [
+        "Lazy module loading: WASM binary and worker chunk are fetched only when the user opens PortIQ",
+        "Typed postMessage RPC between main-thread TypeScript service and Web Worker",
+        "Build-time knowledge generation (scripts/generate-knowledge-base.mjs) reading src/data/* directly",
+      ],
+      layers: [
+        {
+          layer: "React UI & Chat Service",
+          components: ["PortiqAssistant.tsx", "portiqService.ts", "localStorage preferences"],
+          description:
+            "Accessible responsive chat drawer (320px–1920px), starter/follow-up chips, safe text rendering, and retrieval diagnostics toggle.",
+        },
+        {
+          layer: "Web Worker Runtime",
+          components: ["portiq.worker.ts", "portiq-knowledge.json"],
+          description:
+            "Loads the WebAssembly binary off the main thread, initializes PortiqEngine once, and times query execution.",
+        },
+        {
+          layer: "Rust NLP & Retrieval Core",
+          components: ["normalizer/tokenizer/fuzzy/synonyms", "intent & entities", "BM25 + TF-IDF + context + response"],
+          description:
+            "Performs all text processing, hybrid ranking, confidence gating, and grounded response synthesis inside Rust.",
+        },
+      ],
+    },
+    individualContributions: [
+      "Designed and implemented the entire 17-module Rust NLP and hybrid retrieval crate (BM25, TF-IDF cosine similarity, Levenshtein fuzzy matching, 23-intent classifier, entity recognizer, and conversation context manager).",
+      "Created the automated build-time knowledge base generator (scripts/generate-knowledge-base.mjs) using esbuild to eliminate duplicate data maintenance.",
+      "Implemented the Web Worker, TypeScript chat service, and responsive React chat interface with retrieval diagnostics and zero main-thread blocking.",
+      "Authored a 116-question held-out evaluation suite in Rust and verified browser performance, memory stability, XSS safety, and responsiveness.",
+    ],
+    challenges: [
+      {
+        challenge:
+          "Preventing single-token incidental overlaps on out-of-scope questions from passing confidence thresholds.",
+        solution:
+          "Replaced naive normalized BM25 gating with combined TF-IDF cosine and intent-aware confidence gating, achieving 100% unsupported-question rejection on the held-out evaluation set.",
+      },
+      {
+        challenge:
+          "Keeping initial portfolio page load fast while shipping a Rust WebAssembly engine and full knowledge index.",
+        solution:
+          "Code-split PortiqAssistant with React.lazy and isolated WASM/JSON loading inside a Web Worker initialized only on first open (0 WASM bytes downloaded on initial load).",
+      },
+    ],
+    securityImplementation: [
+      "100% client-side execution inside the browser Web Worker with zero external API calls or user telemetry",
+      "Strict React text-node rendering (no dangerouslySetInnerHTML) neutralizing XSS payloads and 500-character input caps",
+      "Knowledge base strictly scoped to verified public portfolio data—no credentials, private files, or unpublished records",
+    ],
+    testingAndValidation: [
+      "116-question held-out Rust evaluation suite: 90.5% intent accuracy, 98.6% entity accuracy, 86.3% Top-1 / 97.1% Top-3 retrieval, 0.9112 MRR, 100% unsupported rejection, and 100% response correctness",
+      "Verified 175.88 kB uncompressed (78.08 kB gzipped) WASM binary, 533 ms cold init (Chrome) / 618 ms (Edge), and 54.7 ms avg / 82.6 ms p95 UI round-trip latency",
+      "Verified 0 horizontal overflows and 0 console errors across 320px–1920px Light/Dark and mobile landscape viewports",
+    ],
+    screenshots: [
+      {
+        src: portiqDesktopImg,
+        alt: "PortIQ assistant open on desktop showing Rust/WASM retrieval diagnostics and SwiftDrop links",
+        caption: "PortIQ running in desktop Light mode with retrieval diagnostics (0.3–0.5 ms WASM execution).",
+      },
+      {
+        src: portiqMobileImg,
+        alt: "PortIQ assistant on mobile dark mode showing context-resolved follow-up links",
+        caption: "PortIQ mobile Dark mode (390px) with context-aware follow-up resolution.",
+        isMobile: true,
+      },
+    ],
+    githubUrl: "https://github.com/kirusigan03/Portfolio-",
+    liveDemoUrl: "https://kirusigan.vercel.app",
   },
 ];
 

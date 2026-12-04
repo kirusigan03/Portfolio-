@@ -423,7 +423,7 @@ fn evaluate_300_plus_held_out_questions() {
         "Tell me a joke about cats",
         "What movie won Best Picture in 2020?",
     ] {
-        cases.push(c("unsupported", q, Intent::Unknown, None, &["could not find verified information"], false, true));
+        cases.push(c("unsupported", q, Intent::Unknown, None, &["explore kirusigan's professional background", "career interests or his technical experience"], false, true));
     }
 
     // 15. Ambiguous / Short Queries & Follow-up Suggestions (45)

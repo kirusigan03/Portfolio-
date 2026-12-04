@@ -3,6 +3,7 @@ export interface ContactDraft {
   email: string;
   subject: string;
   message: string;
+  website?: string;
 }
 
 export interface ContactValidationErrors {
@@ -42,4 +43,27 @@ export function buildMailtoHref(recipientEmail: string, draft: ContactDraft): st
     `Hi Kirusigan,\n\n${draft.message.trim()}\n\n—\nFrom: ${draft.name.trim()} (${draft.email.trim()})`
   );
   return `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
+}
+
+export async function sendContactMessage(draft: ContactDraft): Promise<string> {
+  const response = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: draft.name.trim(),
+      email: draft.email.trim(),
+      subject: draft.subject.trim(),
+      message: draft.message.trim(),
+      website: draft.website ?? "",
+    }),
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
+  if (!response.ok) {
+    throw new Error(
+      payload.error || "Could not send your message right now. Please email tkirusigan@gmail.com directly."
+    );
+  }
+
+  return payload.message || "Your message has been sent successfully.";
 }

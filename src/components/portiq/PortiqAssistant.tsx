@@ -216,7 +216,7 @@ export default function PortiqAssistant() {
           role="dialog"
           aria-modal="false"
           aria-label="PortIQ — Kirusigan's AI Assistant"
-          className="fixed inset-2 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[430px] z-50 flex flex-col max-h-[calc(100dvh-1rem)] sm:max-h-[min(680px,84dvh)] rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700/90 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-2 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[430px] z-50 flex flex-col h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] sm:h-[min(640px,calc(100dvh-2.5rem))] sm:max-h-[min(640px,calc(100dvh-2.5rem))] rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700/90 shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]"
         >
           {/* Header */}
           <header className="px-4 py-3 bg-navy-900 dark:bg-navy-950 text-white border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
@@ -263,7 +263,7 @@ export default function PortiqAssistant() {
           <div
             ref={listRef}
             aria-live="polite"
-            className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 space-y-4 bg-slate-50/70 dark:bg-navy-950/60"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-4 space-y-4 bg-slate-50/70 dark:bg-navy-950/60"
           >
             {messages.length === 0 ? (
               <div className="flex flex-col items-center text-center pt-2 pb-1 space-y-4">

@@ -88,6 +88,17 @@ export function CertificateModal({ certification, onClose }: CertificateModalPro
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            {certification.previewImage && !certification.pdfUrl && (
+              <a
+                href={certification.previewImage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-navy-900 dark:text-white hover:bg-slate-50 dark:hover:bg-navy-800"
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>Open Full Image</span>
+              </a>
+            )}
             {certification.pdfUrl && (
               <a
                 href={certification.pdfUrl}

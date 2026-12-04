@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Check, Copy, Download, Github, Linkedin, Mail, Phone, Send } from "lucide-react";
+import { AlertCircle, Check, Copy, Download, Github, Linkedin, Loader2, Mail, Phone, Send } from "lucide-react";
 import { PROFILE } from "../../data/profile";
 import {
-  buildMailtoHref,
+  sendContactMessage,
   validateContactDraft,
   type ContactDraft,
   type ContactValidationErrors,
@@ -14,13 +14,15 @@ const INITIAL_DRAFT: ContactDraft = {
   email: "",
   subject: "",
   message: "",
+  website: "",
 };
 
 export function ContactSection() {
   const [draft, setDraft] = useState<ContactDraft>(INITIAL_DRAFT);
   const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [copied, setCopied] = useState(false);
-  const [openedNotice, setOpenedNotice] = useState(false);
+  const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const handleCopyEmail = async () => {
     try {
@@ -32,18 +34,34 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitState === "submitting") return;
+
     const validationErrors = validateContactDraft(draft);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
-      setOpenedNotice(false);
+      setSubmitState("idle");
+      setStatusMessage(null);
       return;
     }
 
-    const href = buildMailtoHref(PROFILE.email, draft);
-    setOpenedNotice(true);
-    window.location.href = href;
+    setSubmitState("submitting");
+    setStatusMessage(null);
+    try {
+      const msg = await sendContactMessage(draft);
+      setSubmitState("success");
+      setStatusMessage(msg);
+      setDraft(INITIAL_DRAFT);
+      setErrors({});
+    } catch (err) {
+      setSubmitState("error");
+      setStatusMessage(
+        err instanceof Error
+          ? err.message
+          : "Could not deliver your message right now. Please try again or email directly."
+      );
+    }
   };
 
   return (
@@ -159,16 +177,30 @@ export function ContactSection() {
           >
             <div>
               <h3 className="text-base sm:text-lg font-bold text-navy-900 dark:text-white">
-                Compose Email Message
+                Send a Message
               </h3>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                Validates your message and opens it in your email client addressed to{" "}
-                <span className="font-medium text-navy-900 dark:text-slate-200">
+                Delivered directly to{" "}
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="font-medium text-navy-900 dark:text-slate-200 hover:underline"
+                >
                   {PROFILE.email}
-                </span>
+                </a>
                 .
               </p>
             </div>
+
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={draft.website ?? ""}
+              onChange={(e) => setDraft({ ...draft, website: e.target.value })}
+              className="hidden"
+            />
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
@@ -276,23 +308,49 @@ export function ContactSection() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-colors min-h-[44px]"
+              disabled={submitState === "submitting"}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 px-5 py-3 text-sm font-semibold text-white transition-colors min-h-[44px]"
             >
-              <Send size={15} aria-hidden="true" />
-              <span>Open in Email App</span>
+              {submitState === "submitting" ? (
+                <>
+                  <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <span>Sending Message…</span>
+                </>
+              ) : (
+                <>
+                  <Send size={15} aria-hidden="true" />
+                  <span>Send Message</span>
+                </>
+              )}
             </button>
 
-            {openedNotice && (
-              <p
+            {submitState === "success" && statusMessage && (
+              <div
                 role="status"
-                className="text-xs text-teal-700 dark:text-teal-300 text-center"
+                className="flex items-start gap-2 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 px-3.5 py-2.5 text-xs text-teal-800 dark:text-teal-200"
               >
-                Your email client should open with the pre-filled draft. If it did not open, email{" "}
-                <a href={`mailto:${PROFILE.email}`} className="underline font-semibold">
-                  {PROFILE.email}
-                </a>{" "}
-                directly.
-              </p>
+                <Check size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{statusMessage}</span>
+              </div>
+            )}
+
+            {submitState === "error" && statusMessage && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200"
+              >
+                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="space-y-1">
+                  <p>{statusMessage}</p>
+                  <p>
+                    You can also{" "}
+                    <a href={`mailto:${PROFILE.email}`} className="underline font-semibold">
+                      email {PROFILE.email} directly
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
             )}
           </form>
         </div>
