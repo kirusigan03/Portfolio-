@@ -27,7 +27,9 @@ pub struct KnowledgeBase {
 #[serde(rename_all = "snake_case")]
 pub enum Intent {
     Greeting,
+    AssistantIdentity,
     ProfessionalIntroduction,
+    ProjectCollection,
     ProjectOverview,
     ProjectFeatures,
     ProjectArchitecture,
@@ -40,6 +42,8 @@ pub enum Intent {
     Education,
     Certifications,
     CareerInterests,
+    RecruiterStrengths,
+    UnprovidedInfo,
     ProjectComparison,
     TechnologyToProjectLookup,
     GithubRepository,

@@ -10,22 +10,14 @@ fn contains_any(text: &str, phrases: &[&str]) -> bool {
     phrases.iter().any(|p| text.contains(p))
 }
 
+/// Intelligent Query Routing Layer: classifies user queries into structured intents
+/// before hybrid document ranking.
 pub fn classify_intents(
     normalized_query: &str,
     tokens: &[String],
     entities: &RecognizedEntities,
 ) -> (Intent, Vec<Intent>) {
-    let mut scores: Vec<(Intent, i32)> = Vec::new();
-
-    let mut add = |intent: Intent, pts: i32| {
-        if let Some(entry) = scores.iter_mut().find(|(i, _)| *i == intent) {
-            entry.1 += pts;
-        } else {
-            scores.push((intent, pts));
-        }
-    };
-
-    // Out-of-scope / non-portfolio action requests
+    // 1. Out-of-scope / non-portfolio action requests
     if contains_any(
         normalized_query,
         &[
@@ -39,183 +31,355 @@ pub fn classify_intents(
             "restaurant",
             "quantum entanglement",
             "solve x",
+            "stock price",
+            "bitcoin",
+            "recipe",
+            "translate ",
         ],
     ) {
         return (Intent::Unknown, Vec::new());
     }
 
-    // Greeting
-    if tokens.len() <= 3
-        && has_any(tokens, &["hi", "hello", "hey", "greetings", "morning", "afternoon", "evening"])
+    // 2. Unprovided recruiter info (salary, exact start date, relocation, prior employment history)
+    if entities.projects.is_empty()
+        && contains_any(
+            normalized_query,
+            &[
+                "salary",
+                "stipend",
+                "compensation",
+                "how much pay",
+                "expected pay",
+                "relocate",
+                "relocation",
+                "start date",
+                "when can you start",
+                "availability date",
+                "employment history",
+                "previous employer",
+                "previous company",
+                "work history",
+            ],
+        )
     {
-        add(Intent::Greeting, 10);
+        return (Intent::UnprovidedInfo, Vec::new());
     }
 
-    // PortIQ explanation
-    if has_any(tokens, &["portiq", "wasm", "webassembly"])
-        || contains_any(normalized_query, &["how do you work", "how does portiq", "what are you"])
+    // 3. Greeting
+    if tokens.len() <= 4
+        && has_any(
+            tokens,
+            &["hi", "hello", "hey", "greetings", "morning", "afternoon", "evening"],
+        )
+        && entities.projects.is_empty()
+        && entities.technologies.is_empty()
+    {
+        return (Intent::Greeting, Vec::new());
+    }
+
+    let mut scores: Vec<(Intent, i32)> = Vec::new();
+    let mut add = |intent: Intent, pts: i32| {
+        if let Some(entry) = scores.iter_mut().find(|(i, _)| *i == intent) {
+            entry.1 += pts;
+        } else {
+            scores.push((intent, pts));
+        }
+    };
+
+    // 4. Assistant Identity vs Technical PortIQ Explanation
+    let asks_assistant_identity = contains_any(
+        normalized_query,
+        &[
+            "what is your name",
+            "what's your name",
+            "your name",
+            "who are you",
+            "are you an ai",
+            "are you ai",
+            "are you a human",
+            "are you human",
+            "are you chatgpt",
+            "are you an llm",
+            "are you gpt",
+            "who created you",
+            "who made you",
+            "who built you",
+            "who developed you",
+            "what is portiq",
+        ],
+    ) || normalized_query == "what are you"
+        || normalized_query.starts_with("what are you ");
+    if asks_assistant_identity && !contains_any(normalized_query, &["how does", "how do you work", "technology", "architecture", "rust", "wasm"]) {
+        add(Intent::AssistantIdentity, 12);
+    }
+
+    if has_any(tokens, &["portiq", "webassembly"])
+        || contains_any(
+            normalized_query,
+            &[
+                "how do you work",
+                "how does portiq",
+                "what technology powers you",
+                "visitor privacy",
+                "why did you use rust",
+                "portiq architecture",
+            ],
+        )
     {
         add(Intent::PortiqExplanation, 10);
     }
 
-    // CV / Resume
-    if has_any(tokens, &["cv", "resume"]) || contains_any(normalized_query, &["download cv", "your cv"]) {
-        add(Intent::CvDownload, 10);
+    // 5. Professional Introduction (Portfolio Owner)
+    if (has_any(tokens, &["introduce", "background", "bio", "summary", "profile"])
+        && entities.projects.is_empty()
+        && !has_any(tokens, &["linkedin", "github"]))
+        || contains_any(
+            normalized_query,
+            &[
+                "about yourself",
+                "who is kirusigan",
+                "introduce yourself",
+                "short introduction",
+                "brief introduction",
+                "portfolio owner",
+                "about kirusigan",
+                "tell me about him",
+                "about him",
+                "where is kirusigan",
+                "where is he based",
+                "clubs",
+                "hackathons",
+                "intecs",
+            ],
+        )
+    {
+        add(Intent::ProfessionalIntroduction, 12);
     }
 
-    // Contact
-    if has_any(tokens, &["contact", "email", "phone", "reach", "linkedin", "hire"]) {
-        add(Intent::ContactInformation, 9);
-    }
-
-    // GitHub / Live Demo
-    if has_any(tokens, &["github", "repo", "repository", "source"]) {
-        add(Intent::GithubRepository, 10);
-    }
-    if has_any(tokens, &["demo", "live", "deployed", "website", "url"]) {
-        add(Intent::LiveDemo, 10);
-    }
-
-    // Certifications
-    if has_any(tokens, &["certifications", "certificate", "certified", "coursera", "sololearn"]) {
-        add(Intent::Certifications, 10);
-    }
-
-    // Education
-    if has_any(
+    // 6. Career Objectives & Desired Roles
+    if (has_any(
         tokens,
         &[
-            "education",
-            "university",
-            "moratuwa",
-            "degree",
-            "gpa",
-            "modules",
-            "college",
-            "school",
-            "study",
-            "studying",
-            "undergraduate",
-            "coursework",
-            "examination",
-            "atchuvely",
+            "internship",
+            "internships",
+            "intern",
+            "career",
+            "objectives",
+            "objective",
+            "goals",
+            "position",
+            "positions",
+            "preferred",
+            "available",
+            "hiring",
         ],
-    ) {
-        add(Intent::Education, 10);
+    ) || contains_any(
+        normalized_query,
+        &[
+            "what position",
+            "what job",
+            "what role",
+            "preferred role",
+            "preferred job",
+            "job are you looking",
+            "looking for",
+            "kind of developer",
+            "type of developer",
+            "interested in devops",
+            "interested in software",
+            "do you want",
+        ],
+    )) && entities.projects.is_empty()
+    {
+        add(Intent::CareerInterests, 11);
     }
 
-    // Professional Introduction & Career
+    // 7. Recruiter Strengths & Behavioral Questions
     if contains_any(
         normalized_query,
         &[
-            "about yourself",
-            "who is kirusigan",
-            "who are you",
-            "introduce",
-            "background",
-            "about kirusigan",
-            "where is kirusigan",
-            "based",
-            "clubs",
-            "hackathons",
+            "why should we hire",
+            "why hire",
+            "technical strengths",
+            "your strengths",
+            "worked in a team",
+            "work in a team",
+            "team collaboration",
+            "teamwork",
+            "most technically challenging",
+            "most challenging project",
+            "hardest project",
         ],
     ) {
-        add(Intent::ProfessionalIntroduction, 10);
-    }
-    if has_any(tokens, &["internship", "internships", "career", "objectives", "available", "looking", "role"])
-        && entities.projects.is_empty()
-    {
-        add(Intent::CareerInterests, 9);
+        add(Intent::RecruiterStrengths, 11);
     }
 
-    // Individual Contributions
+    // 8. CV / Resume & Contact
+    if has_any(tokens, &["cv"]) || contains_any(normalized_query, &["download cv", "your cv", "curriculum vitae"]) {
+        add(Intent::CvDownload, 12);
+    }
+    if has_any(tokens, &["contact", "linkedin"])
+        || contains_any(normalized_query, &["get in touch", "reach you", "email address", "phone number", "message you"])
+    {
+        add(Intent::ContactInformation, 12);
+    }
+
+    // 9. GitHub / Live Demo
+    if has_any(tokens, &["github"]) || contains_any(normalized_query, &["repository", "source code", "repo"]) {
+        add(Intent::GithubRepository, 10);
+    }
+    if has_any(tokens, &["demo"]) || contains_any(normalized_query, &["live demo", "deployed", "live url"]) {
+        add(Intent::LiveDemo, 10);
+    }
+
+    // 10. Certifications & Education
+    if has_any(tokens, &["certifications", "certificate", "certified", "coursera", "sololearn"]) {
+        add(Intent::Certifications, 11);
+    }
+    if !normalized_query.contains("case study")
+        && has_any(
+            tokens,
+            &[
+                "education",
+                "university",
+                "moratuwa",
+                "degree",
+                "gpa",
+                "modules",
+                "college",
+                "school",
+                "study",
+                "studying",
+                "undergraduate",
+                "coursework",
+                "examination",
+                "atchuvely",
+                "results",
+            ],
+        )
+    {
+        add(Intent::Education, 11);
+    }
+
+    // 11. Individual Contributions
     if has_any(tokens, &["contribution", "contributions", "contributed", "individual", "responsible"])
         || contains_any(normalized_query, &["your role", "your part", "did you build", "did you do"])
     {
-        add(Intent::IndividualContribution, 10);
+        add(Intent::IndividualContribution, 11);
     }
 
-    // Project Comparison
+    // 12. Project Comparison
     if entities.projects.len() >= 2
         || has_any(tokens, &["compare", "comparison", "difference", "vs", "versus"])
+        || (contains_any(normalized_query, &["communicate with", "integrate with", "connect with"])
+            && !entities.projects.is_empty())
     {
-        add(Intent::ProjectComparison, 9);
+        add(Intent::ProjectComparison, 10);
     }
 
-    // Architecture / Security / Testing / Challenges / Features
-    if has_any(tokens, &["architecture", "design", "microservices", "nio", "selector", "kafka", "grpc", "rabbitmq"])
-        || contains_any(normalized_query, &["how does", "how did you implement", "multiple clients"])
-    {
-        add(Intent::ProjectArchitecture, 8);
-    }
-    if has_any(tokens, &["security", "keycloak", "oauth", "jwt", "hmac", "auth", "authentication", "encryption"]) {
-        add(Intent::SecurityImplementation, 8);
-    }
-    if has_any(tokens, &["testing", "test", "tests", "junit", "vitest", "jest", "validation"]) {
-        add(Intent::TestingAndValidation, 8);
-    }
-    if has_any(tokens, &["challenge", "challenges", "problem", "hard", "difficult", "solved"]) {
-        add(Intent::TechnicalChallenges, 8);
-    }
-    if has_any(tokens, &["feature", "features", "capabilities"]) {
-        add(Intent::ProjectFeatures, 7);
-    }
-
-    // Tech stack vs Technical skills vs Technology-to-project lookup
-    if contains_any(normalized_query, &["which projects", "what projects", "projects use", "projects using", "built with"])
-        || (!entities.technologies.is_empty() && has_any(tokens, &["project", "projects", "which"]))
-    {
-        add(Intent::TechnologyToProjectLookup, 9);
-    }
-
+    // 13. Architecture / Security / Testing / Challenges / Features
     if has_any(
         tokens,
-        &[
-            "skills",
-            "languages",
-            "technologies",
-            "stack",
-            "devops",
-            "familiar",
-            "experience",
-            "learning",
-            "database",
-            "databases",
-            "frameworks",
-            "frontend",
-            "backend",
-        ],
-    ) || (!entities.technologies.is_empty() && entities.projects.is_empty())
+        &["architecture", "design", "microservices", "nio", "selector", "kafka", "grpc", "rabbitmq", "webhooks", "webhook"],
+    ) || contains_any(normalized_query, &["how does", "how did you implement", "multiple clients", "how do webhooks"])
     {
-        if !entities.projects.is_empty() {
-            add(Intent::TechnologyStack, 8);
+        add(Intent::ProjectArchitecture, 9);
+    }
+    if has_any(tokens, &["security", "keycloak", "oauth", "jwt", "hmac", "auth", "authentication", "encryption"]) {
+        add(Intent::SecurityImplementation, 9);
+    }
+    if has_any(tokens, &["testing", "test", "tests", "junit", "vitest", "jest", "validation"]) {
+        add(Intent::TestingAndValidation, 9);
+    }
+    if has_any(tokens, &["challenge", "challenges", "problem", "hard", "difficult", "solved"]) {
+        add(Intent::TechnicalChallenges, 9);
+    }
+    if has_any(tokens, &["feature", "features", "capabilities"]) {
+        add(Intent::ProjectFeatures, 8);
+    }
+
+    // 14. Technology/Category-to-Project Lookup
+    if contains_any(
+        normalized_query,
+        &[
+            "which projects",
+            "what projects",
+            "projects use",
+            "projects using",
+            "built with",
+            "projects demonstrate",
+            "demonstrate your",
+            "relevant to software",
+            "relevant to devops",
+            "worked with cloud",
+            "developed rest",
+        ],
+    ) || (!entities.technologies.is_empty() && has_any(tokens, &["project", "projects", "which"]))
+        || (!entities.categories.is_empty() && has_any(tokens, &["project", "projects", "which"]))
+    {
+        add(Intent::TechnologyToProjectLookup, 10);
+    }
+
+    // 15. General Project Collection vs Specific Project Overview
+    let asks_general_projects = entities.projects.is_empty()
+        && entities.technologies.is_empty()
+        && (has_any(tokens, &["projects", "project", "applications", "apps", "developed", "built"])
+            || contains_any(
+                normalized_query,
+                &[
+                    "your work",
+                    "show me your work",
+                    "what have you built",
+                    "what have you developed",
+                    "about your project",
+                    "about your projects",
+                    "list your projects",
+                ],
+            ));
+    if asks_general_projects {
+        add(Intent::ProjectCollection, 10);
+    }
+
+    // 16. Technical Skills vs Project Tech Stack
+    if has_any(
+        tokens,
+        &["skills", "languages", "technologies", "stack", "familiar", "experience", "proficient", "databases", "database", "cloud", "devops"],
+    ) || (!entities.technologies.is_empty() && entities.projects.is_empty())
+        || (!entities.categories.is_empty() && entities.projects.is_empty())
+    {
+        if !entities.projects.is_empty() && has_any(tokens, &["stack", "technologies", "skills"]) {
+            add(Intent::TechnologyStack, 9);
         } else {
             add(Intent::TechnicalSkills, 8);
         }
     }
 
-    // Project Overview when a project is named or "projects" is asked
+    // 17. Fallback to ProjectOverview when a project entity is explicitly named
     if !entities.projects.is_empty() {
-        add(Intent::ProjectOverview, 7);
-    } else if has_any(tokens, &["project", "projects", "portfolio"]) {
-        add(Intent::ProjectOverview, 7);
+        add(Intent::ProjectOverview, 6);
     }
 
-    // Follow-up pronouns / short references
+    // 18. Short follow-up phrasing without explicit entity ("what about security?", "tell me more", "what was your contribution?")
     if tokens.len() <= 5
         && entities.projects.is_empty()
-        && has_any(tokens, &["more", "details", "stack", "github", "repo", "demo", "contribution", "architecture", "security", "that", "it"])
+        && contains_any(normalized_query, &["more", "details", "why did you", "how did it", "that project", "this project"])
     {
-        add(Intent::FollowUp, 4);
+        add(Intent::FollowUp, 7);
     }
-
-    scores.sort_by(|a, b| b.1.cmp(&a.1));
 
     if scores.is_empty() {
         return (Intent::Unknown, Vec::new());
     }
 
+    scores.sort_by(|a, b| b.1.cmp(&a.1));
     let primary = scores[0].0;
-    let secondary = scores.iter().skip(1).take(2).map(|(i, _)| *i).collect();
+    let secondary = scores
+        .iter()
+        .skip(1)
+        .take(2)
+        .filter(|(_, s)| *s >= 7)
+        .map(|(i, _)| *i)
+        .collect();
+
     (primary, secondary)
 }

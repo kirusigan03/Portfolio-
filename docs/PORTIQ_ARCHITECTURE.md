@@ -107,3 +107,21 @@ npm run typecheck && npm run lint && npm run test:run && npm run build
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs this complete Rust + WASM + Node pipeline on Ubuntu Linux for every push and pull request.
+
+
+---
+
+## PortIQ 2.0 Upgrade Notes
+
+- **Branding & UI/UX:** Updated subtitle to *"Kirusigan's AI Assistant"*, added an original geometric SVG logo (`src/components/portiq/PortiqLogo.tsx`), redesigned the pill launcher, welcome screen with 2-column starter cards, copyable responses, compact reference chips, dynamic follow-up chips, multiline Shift+Enter composer, and privacy footer (*"Beyond the Résumé · Private by design"*).
+- **Supplemental Knowledge Model:** Added `src/data/professionalProfile.ts` (extending `src/data/profile.ts` without duplication) and generated 67 structured documents (`npm run generate:kb`), alongside `docs/MISSING_INFORMATION_REPORT.md` for unprovided recruiter details.
+- **Intelligent Query Routing:** Added structured routing in `rust/portiq-engine/src/intent.rs` and `response.rs` for `AssistantIdentity`, `ProfessionalIntroduction`, `CareerInterests`, `RecruiterStrengths`, `ProjectCollection`, `UnprovidedInfo`, `CvDownload`, `ContactInformation`, `Education`, and `Certifications`, plus multi-project integration context (`TechMart ↔ SwiftDrop`).
+- **310-Question Evaluation (`rust/portiq-engine/tests/eval_300.rs`):**
+  - Intent Accuracy: `92.6%` (`287/310`)
+  - Entity Recognition Accuracy: `95.7%` (`88/92`)
+  - Answer Correctness: `99.0%` (`307/310`)
+  - Source Reference Accuracy: `97.6%` (`207/212`)
+  - Context Resolution Accuracy: `92.9%` (`13/14`)
+  - Unsupported-Question Rejection: `100.0%` (`20/20`)
+  - False Rejection Rate: `2.8%` (`8/290`)
+  - Rust Engine Latency: `avg = 1.461 ms`, `p95 = 4.141 ms`

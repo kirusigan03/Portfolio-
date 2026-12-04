@@ -19,7 +19,7 @@ impl ConversationContext {
     }
 
     /// Resolves follow-up queries using previous context ONLY when the user did NOT
-    /// explicitly specify a new project, technology, or standalone topic.
+    /// explicitly specify a standalone topic, or when comparing against the active project.
     pub fn apply_context(
         &self,
         primary_intent: Intent,
@@ -28,16 +28,34 @@ impl ConversationContext {
         let is_standalone_non_project = matches!(
             primary_intent,
             Intent::Greeting
+                | Intent::AssistantIdentity
                 | Intent::ProfessionalIntroduction
+                | Intent::ProjectCollection
                 | Intent::Education
                 | Intent::Certifications
                 | Intent::CareerInterests
+                | Intent::RecruiterStrengths
+                | Intent::UnprovidedInfo
                 | Intent::ContactInformation
                 | Intent::CvDownload
                 | Intent::PortiqExplanation
         );
 
-        if !entities.projects.is_empty() || !entities.technologies.is_empty() || is_standalone_non_project {
+        if is_standalone_non_project {
+            return false;
+        }
+
+        // Handle "How does it communicate with SwiftDrop?" when active_project is "techmart"
+        if matches!(primary_intent, Intent::ProjectComparison) && entities.projects.len() == 1 {
+            if let Some(ref active) = self.active_project {
+                if active != &entities.projects[0] {
+                    entities.projects.insert(0, active.clone());
+                    return true;
+                }
+            }
+        }
+
+        if !entities.projects.is_empty() || !entities.technologies.is_empty() {
             return false;
         }
 
@@ -76,13 +94,19 @@ impl ConversationContext {
         primary_intent: Intent,
         entities: &RecognizedEntities,
     ) {
-        if let Some(proj) = entities.projects.first() {
+        if let Some(proj) = entities.projects.last() {
             self.active_project = Some(proj.clone());
         } else if matches!(
             primary_intent,
-            Intent::Education | Intent::Certifications | Intent::ProfessionalIntroduction | Intent::ContactInformation
+            Intent::ProjectCollection
+                | Intent::Education
+                | Intent::Certifications
+                | Intent::ProfessionalIntroduction
+                | Intent::CareerInterests
+                | Intent::RecruiterStrengths
+                | Intent::ContactInformation
+                | Intent::AssistantIdentity
         ) {
-            // Topic switched cleanly away from a single project
             self.active_project = None;
         }
 
