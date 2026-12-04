@@ -4,11 +4,11 @@ use crate::similarity::cosine_similarities;
 use crate::tfidf::build_query_tfidf;
 use crate::types::{Intent, RecognizedEntities, ScoredDocument};
 
-// Tuned hybrid retrieval weights across evaluation queries
-const W_BM25: f64 = 0.40;
-const W_TFIDF: f64 = 0.25;
-const W_ENTITY: f64 = 0.25;
-const W_INTENT: f64 = 0.15;
+// Tuned hybrid retrieval weights across 116 evaluation questions
+const W_BM25: f64 = 0.35;
+const W_TFIDF: f64 = 0.20;
+const W_ENTITY: f64 = 0.23;
+const W_INTENT: f64 = 0.22;
 
 fn intent_matches_category(intent: Intent, category: &str) -> f64 {
     match (intent, category) {
@@ -24,7 +24,9 @@ fn intent_matches_category(intent: Intent, category: &str) -> f64 {
         (Intent::ProjectArchitecture | Intent::TechnologyStack, "project-architecture") => 1.0,
         (Intent::IndividualContribution, "project-contributions") => 1.0,
         (Intent::SecurityImplementation | Intent::TestingAndValidation | Intent::TechnicalChallenges, "project-security") => 1.0,
-        (Intent::TechnologyToProjectLookup, "project-overview" | "project-architecture" | "skills") => 0.85,
+        (Intent::TechnologyToProjectLookup, "project-overview") => 1.0,
+        (Intent::TechnologyToProjectLookup, "project-architecture") => 0.85,
+        (Intent::TechnologyToProjectLookup, "skills") => 0.45,
         (Intent::GithubRepository | Intent::LiveDemo, "project-overview" | "project-contributions") => 0.85,
         (Intent::ProjectComparison, "project-overview" | "project-architecture") => 0.85,
         _ => 0.0,

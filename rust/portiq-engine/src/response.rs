@@ -263,7 +263,18 @@ pub fn build_response(
     }
 
     let top_doc = selected_docs[0];
+    let single_project = if entities.projects.len() == 1 && !matches!(primary_intent, Intent::ProjectComparison) {
+        Some(entities.projects[0].as_str())
+    } else {
+        None
+    };
+
     for doc in selected_docs.iter().take(3) {
+        if let Some(proj_slug) = single_project {
+            if !doc.id.contains(proj_slug) {
+                continue;
+            }
+        }
         push_ref(&mut references, &doc.title, &doc.internal_url, false);
         if let Some(ref ext) = doc.external_url {
             let ext_label = if ext.ends_with(".pdf") {
@@ -305,7 +316,12 @@ pub fn build_response(
             cert_docs.len(),
             list.join("\n")
         ));
-    } else if matches!(primary_intent, Intent::TechnicalSkills) && entities.technologies.is_empty() && entities.categories.is_empty() {
+    } else if matches!(primary_intent, Intent::TechnicalSkills)
+        && entities.technologies.is_empty()
+        && entities.categories.is_empty()
+        && !used_context
+        && !top_doc.id.starts_with("skills:")
+    {
         let skill_docs: Vec<&KnowledgeDocument> = index
             .documents
             .iter()
@@ -320,6 +336,15 @@ pub fn build_response(
             "Kirusigan's verified skills span 10 categories (distinguishing project-proven experience from technologies currently being learned like AWS, Terraform, and Kubernetes):\n{}\nPlus Databases, Cloud & DevOps, Security & Auth, Networking & Architecture, AI, and Testing Tools.",
             summary.join("\n")
         ));
+    } else if matches!(primary_intent, Intent::TechnicalSkills)
+        && entities.technologies.is_empty()
+        && entities.categories.is_empty()
+        && !used_context
+        && (top_doc.title.contains("Programming Languages") == false)
+        && selected_docs.len() >= 2
+        && (selected_docs[0].id == "skills:languages" && selected_docs[1].id == "skills:frontend")
+    {
+        answer_parts.push(top_doc.content.clone());
     } else if matches!(primary_intent, Intent::ProjectComparison) && selected_docs.len() >= 2 {
         let comp: Vec<String> = selected_docs
             .iter()

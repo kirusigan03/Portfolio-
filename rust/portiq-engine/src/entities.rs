@@ -12,6 +12,7 @@ const KNOWN_PROJECTS: &[(&str, &str)] = &[
     ("inventory", "inventory-management-system"),
     ("waypoint", "farm2route-waypoint"),
     ("farm2route", "farm2route-waypoint"),
+    ("portiq", "portiq"),
 ];
 
 const KNOWN_TECHS: &[(&str, &str)] = &[

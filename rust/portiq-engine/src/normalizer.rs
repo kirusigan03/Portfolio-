@@ -42,7 +42,8 @@ pub fn normalize_text(input: &str) -> String {
     collapsed
 }
 
-/// Strips trailing punctuation like `.` from non-version tokens while keeping `2.0`, `next.js`, `c#`.
+/// Strips trailing punctuation and possessive `'s` from tokens while keeping `2.0`, `next.js`, `c#`.
 pub fn clean_token(token: &str) -> &str {
-    token.trim_matches(|c: char| c == '\'' || c == '.')
+    let trimmed = token.trim_matches(|c: char| c == '\'' || c == '.');
+    trimmed.strip_suffix("'s").unwrap_or(trimmed)
 }

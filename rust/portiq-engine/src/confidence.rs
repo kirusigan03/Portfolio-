@@ -10,13 +10,18 @@ pub fn evaluate_confidence(
     }
 
     let top = ranked.first().map(|r| r.combined_score).unwrap_or(0.0);
+    let top_tfidf = ranked.first().map(|r| r.tfidf_score).unwrap_or(0.0);
     let has_lexical_signal = ranked
         .first()
         .map(|r| r.bm25_score > 0.12 || r.tfidf_score > 0.08 || r.entity_boost > 0.25)
         .unwrap_or(false);
 
-    if matches!(primary_intent, Intent::Unknown) && !has_lexical_signal {
-        return (0.18, "low".to_string());
+    if matches!(primary_intent, Intent::Unknown) {
+        if has_entities && top_tfidf >= 0.25 {
+            // Valid single-entity keyword query without explicit verb
+        } else {
+            return (0.18, "low".to_string());
+        }
     }
 
     let raw = if has_entities {

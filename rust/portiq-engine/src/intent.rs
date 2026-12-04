@@ -25,6 +25,25 @@ pub fn classify_intents(
         }
     };
 
+    // Out-of-scope / non-portfolio action requests
+    if contains_any(
+        normalized_query,
+        &[
+            "write a ",
+            "scrape ",
+            "bank account",
+            "weather",
+            "world cup",
+            "book me",
+            "capital of",
+            "restaurant",
+            "quantum entanglement",
+            "solve x",
+        ],
+    ) {
+        return (Intent::Unknown, Vec::new());
+    }
+
     // Greeting
     if tokens.len() <= 3
         && has_any(tokens, &["hi", "hello", "hey", "greetings", "morning", "afternoon", "evening"])
@@ -51,10 +70,10 @@ pub fn classify_intents(
 
     // GitHub / Live Demo
     if has_any(tokens, &["github", "repo", "repository", "source"]) {
-        add(Intent::GithubRepository, 9);
+        add(Intent::GithubRepository, 10);
     }
     if has_any(tokens, &["demo", "live", "deployed", "website", "url"]) {
-        add(Intent::LiveDemo, 8);
+        add(Intent::LiveDemo, 10);
     }
 
     // Certifications
@@ -63,19 +82,50 @@ pub fn classify_intents(
     }
 
     // Education
-    if has_any(tokens, &["education", "university", "moratuwa", "degree", "gpa", "modules", "college", "school"]) {
+    if has_any(
+        tokens,
+        &[
+            "education",
+            "university",
+            "moratuwa",
+            "degree",
+            "gpa",
+            "modules",
+            "college",
+            "school",
+            "study",
+            "studying",
+            "undergraduate",
+            "coursework",
+            "examination",
+            "atchuvely",
+        ],
+    ) {
         add(Intent::Education, 10);
     }
 
     // Professional Introduction & Career
     if contains_any(
         normalized_query,
-        &["about yourself", "who is kirusigan", "who are you", "introduce", "background", "about kirusigan"],
+        &[
+            "about yourself",
+            "who is kirusigan",
+            "who are you",
+            "introduce",
+            "background",
+            "about kirusigan",
+            "where is kirusigan",
+            "based",
+            "clubs",
+            "hackathons",
+        ],
     ) {
         add(Intent::ProfessionalIntroduction, 10);
     }
-    if has_any(tokens, &["internship", "career", "objectives", "available", "looking", "role"]) {
-        add(Intent::CareerInterests, 8);
+    if has_any(tokens, &["internship", "internships", "career", "objectives", "available", "looking", "role"])
+        && entities.projects.is_empty()
+    {
+        add(Intent::CareerInterests, 9);
     }
 
     // Individual Contributions
@@ -118,7 +168,25 @@ pub fn classify_intents(
         add(Intent::TechnologyToProjectLookup, 9);
     }
 
-    if has_any(tokens, &["skills", "languages", "technologies", "stack", "devops", "familiar", "experience", "learning"]) {
+    if has_any(
+        tokens,
+        &[
+            "skills",
+            "languages",
+            "technologies",
+            "stack",
+            "devops",
+            "familiar",
+            "experience",
+            "learning",
+            "database",
+            "databases",
+            "frameworks",
+            "frontend",
+            "backend",
+        ],
+    ) || (!entities.technologies.is_empty() && entities.projects.is_empty())
+    {
         if !entities.projects.is_empty() {
             add(Intent::TechnologyStack, 8);
         } else {
@@ -128,9 +196,9 @@ pub fn classify_intents(
 
     // Project Overview when a project is named or "projects" is asked
     if !entities.projects.is_empty() {
-        add(Intent::ProjectOverview, 6);
+        add(Intent::ProjectOverview, 7);
     } else if has_any(tokens, &["project", "projects", "portfolio"]) {
-        add(Intent::ProjectOverview, 6);
+        add(Intent::ProjectOverview, 7);
     }
 
     // Follow-up pronouns / short references

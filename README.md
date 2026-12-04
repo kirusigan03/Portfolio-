@@ -4,6 +4,7 @@ Modern, responsive Software Engineering and DevOps portfolio built with **React 
 
 ## Highlights
 
+- **PortIQ — Intelligent Portfolio Assistant (*Beyond the Résumé.*)**: Client-side Rust & WebAssembly NLP and hybrid BM25 + TF-IDF retrieval engine running in a Web Worker over an automatically generated knowledge base. See [PortIQ Architecture & Benchmarks](docs/PORTIQ_ARCHITECTURE.md).
 - **Structured Engineering Case Studies**: Dedicated detail pages (`/projects/:slug`) covering problem statements, architecture, individual vs. team contributions, security, testing, and live demos/repositories.
 - **Technical Skills & Project Mapping**: Categorized skills with official brand icons, project cross-links, and clear distinction between project-proven technologies and active learning areas.
 - **Education & Verified Certifications**: University of Moratuwa academic modules, credential verification links, and in-page certificate viewer modal.

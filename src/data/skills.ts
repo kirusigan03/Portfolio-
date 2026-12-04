@@ -63,7 +63,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
         name: "Rust (WebAssembly)",
         iconKey: "rust",
         status: "project-proven",
-        projectSlugs: [],
+        projectSlugs: ["portiq"],
         note: "Powers PortIQ NLP & hybrid BM25/TF-IDF retrieval engine compiled to WebAssembly",
       },
     ],
