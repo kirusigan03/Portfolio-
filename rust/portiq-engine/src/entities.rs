@@ -21,7 +21,11 @@ const KNOWN_TECHS: &[(&str, &str)] = &[
     ("python", "Python"),
     ("javascript", "JavaScript"),
     ("typescript", "TypeScript"),
+    ("rust", "Rust"),
+    ("webassembly", "WebAssembly"),
     ("c", "C"),
+    ("c#", "C# / .NET"),
+    ("dotnet", "C# / .NET"),
     ("go", "Go"),
     ("react", "React"),
     ("react-native", "React Native"),
@@ -61,6 +65,7 @@ const KNOWN_TECHS: &[(&str, &str)] = &[
     ("rabbitmq", "RabbitMQ"),
     ("eureka", "Eureka"),
     ("api-gateway", "API Gateway"),
+    ("rest-api", "REST APIs"),
     ("grpc", "gRPC"),
     ("langchain", "LangChain"),
     ("openai", "OpenAI"),
@@ -95,8 +100,22 @@ pub fn recognize_entities(
             }
         }
         match tok.as_str() {
-            "devops" | "ci" | "cd" | "cicd" | "docker" | "kubernetes" | "terraform" | "aws" => {
+            "devops" | "ci" | "cd" | "cicd" | "docker" | "docker-compose" | "kubernetes"
+            | "terraform" | "aws" | "nginx" | "github-actions" => {
                 push_unique(&mut categories, "DevOps");
+            }
+            "backend" | "spring-boot" | "node.js" | "express.js" | "fastapi" | "rest-api" => {
+                push_unique(&mut categories, "Backend");
+            }
+            "frontend" | "react" | "next.js" | "tailwind" | "redux" => {
+                push_unique(&mut categories, "Frontend");
+            }
+            "database" | "databases" | "sql" | "postgresql" | "mysql" | "mongodb" | "supabase" => {
+                push_unique(&mut categories, "Databases");
+            }
+            "chromadb" => {
+                push_unique(&mut categories, "Databases");
+                push_unique(&mut categories, "AI");
             }
             "mobile" | "android" | "ios" | "react-native" | "expo" => {
                 push_unique(&mut categories, "Mobile Applications");
@@ -104,7 +123,7 @@ pub fn recognize_entities(
             "networking" | "tcp" | "udp" | "java-nio" | "selector" => {
                 push_unique(&mut categories, "Networking");
             }
-            "ai" | "llm" | "langchain" | "chromadb" | "openai" | "groq" => {
+            "ai" | "llm" | "langchain" | "openai" | "groq" => {
                 push_unique(&mut categories, "AI");
             }
             "microservices" | "enterprise" | "keycloak" | "kafka" | "grpc" => {

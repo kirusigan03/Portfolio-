@@ -1,19 +1,25 @@
 {
-  "version": "1.0.0",
-  "generatedAt": "2026-12-04T12:10:39.081Z",
-  "documentCount": 65,
+  "version": "2.0.0",
+  "generatedAt": "2026-12-04T13:02:44.708Z",
+  "documentCount": 67,
   "documents": [
     {
       "id": "profile:intro",
       "title": "Kirusigan Thevarasa — Software Engineering & DevOps Enthusiast",
       "category": "profile",
-      "content": "Kirusigan Thevarasa is a Software Engineering & DevOps Enthusiast pursuing B.Sc. (Hons) in Information Technology at University of Moratuwa. Based in Colombo & Jaffna, Sri Lanka. Available for Software Engineering & DevOps Internships. Information Technology undergraduate at the University of Moratuwa designing full-stack web and mobile applications, event-driven Spring Boot microservices, non-blocking network systems, and containerized CI/CD workflows.",
+      "content": "Kirusigan Thevarasa is a Software Engineering & DevOps Enthusiast pursuing a B.Sc. (Hons) in Information Technology at the University of Moratuwa (Intake 2023–Present), based in Colombo & Jaffna, Sri Lanka. Information Technology undergraduate at the University of Moratuwa designing full-stack web and mobile applications, event-driven Spring Boot microservices, non-blocking network systems, and containerized CI/CD workflows. Available for Software Engineering & DevOps Internships.",
       "keywords": [
         "kirusigan",
         "thevarasa",
         "profile",
         "introduction",
+        "introduce",
+        "yourself",
+        "himself",
         "who is",
+        "owner",
+        "developer",
+        "background",
         "university of moratuwa",
         "internship",
         "software engineering",
@@ -36,6 +42,7 @@
         "about",
         "background",
         "interests",
+        "yourself",
         "full-stack",
         "enterprise",
         "microservices",
@@ -61,25 +68,68 @@
     },
     {
       "id": "profile:career",
-      "title": "Career Objectives & Internship Availability",
+      "title": "Career Objectives & Desired Internship Roles",
       "category": "career",
-      "content": "Available for Software Engineering & DevOps Internships. Seeking a Software Engineering or DevOps internship where I can contribute to full-stack applications, distributed Java/Spring Boot microservices, containerized CI/CD workflows, and cloud-native systems while learning from experienced engineering teams.",
+      "content": "Available for Software Engineering & DevOps Internships. Desired roles: Software Engineering Intern, DevOps / Cloud Engineering Intern, Full-Stack / Backend Engineering Intern. Seeking a Software Engineering or DevOps internship where Kirusigan can contribute to production full-stack applications, distributed Java/Spring Boot microservices, containerized CI/CD workflows, and cloud-native infrastructure while learning from experienced engineering teams. Software Engineering Internship: Demonstrated through full-stack and backend systems including SwiftDrop (Spring Boot microservices + React/TypeScript), TechMart (Node.js/Express + TypeScript e-commerce), SmartJob (AI-assisted hiring platform), QuizBattle 2.0 (Java NIO Selector server), Scoreline (React Native mobile app), and PortIQ (Rust/WASM + React). DevOps & Cloud Engineering Internship: Demonstrated through multi-container Docker Compose orchestration, Nginx reverse proxying, GitHub Actions CI/CD pipelines, and foundational cloud/IaC practice with AWS and Terraform.",
       "keywords": [
         "career",
         "internship",
+        "intern",
+        "position",
+        "job",
+        "role",
+        "roles",
         "available",
         "hiring",
-        "role",
+        "hire",
         "software engineer",
+        "software engineering",
         "devops",
-        "objectives"
+        "objectives",
+        "goals",
+        "preferred",
+        "looking",
+        "want"
       ],
       "related_entities": [
         "internship",
         "software-engineering",
         "devops"
       ],
-      "source_reference": "src/data/profile.ts#availabilityLabel",
+      "source_reference": "src/data/professionalProfile.ts#career",
+      "internal_url": "/#about",
+      "external_url": "/Kirusigan_Thevarasa_CV.pdf"
+    },
+    {
+      "id": "profile:strengths",
+      "title": "Technical Strengths, Collaboration & Key Challenges",
+      "category": "strengths",
+      "content": "Key technical strengths: End-to-end full-stack delivery across React, TypeScript, Next.js, React Native, Spring Boot, Node.js, and FastAPI. Distributed microservices and enterprise integration using Spring Cloud Gateway, Eureka, Apache Kafka, RabbitMQ, gRPC, and signed HMAC-SHA256 webhooks. Authentication, authorization, and application security with Keycloak OAuth 2.0 / OIDC, RBAC, Spring Security, and JWT. Containerization, CI/CD, and cloud workflows with Docker, Docker Compose, GitHub Actions, Nginx, AWS, and Terraform. Systems and network programming fundamentals demonstrated by a non-blocking Java NIO Selector multiplayer server and a Rust + WebAssembly NLP retrieval engine. Team collaboration: Experienced in both solo end-to-end builds (such as Scoreline, NextGen, and PortIQ) and multi-developer team projects (such as SwiftDrop, SmartJob, QuizBattle 2.0, Inventory Management System, and the Rootcode Hackathon project Farm2Route Waypoint), with clear separation of individual contributions. Most technically challenging projects: Two standout technical challenges are SwiftDrop (coordinating distributed Spring Boot microservices with Keycloak RBAC, Kafka/RabbitMQ messaging, and HMAC-SHA256 signed webhooks with TechMart) and QuizBattle 2.0 (implementing a single-threaded non-blocking Java NIO Selector server handling concurrent multiplayer TCP connections and custom framing without thread-per-client overhead).",
+      "keywords": [
+        "strengths",
+        "strong",
+        "hire",
+        "why hire",
+        "team",
+        "collaboration",
+        "challenging",
+        "hardest",
+        "complex",
+        "rest api",
+        "microservices",
+        "backend",
+        "frontend",
+        "cloud",
+        "devops"
+      ],
+      "related_entities": [
+        "kirusigan",
+        "swiftdrop",
+        "quizbattle-2",
+        "devops",
+        "software-engineering"
+      ],
+      "source_reference": "src/data/professionalProfile.ts#career.strengths",
       "internal_url": "/#about",
       "external_url": "/Kirusigan_Thevarasa_CV.pdf"
     },
@@ -2801,20 +2851,48 @@
       "external_url": null
     },
     {
-      "id": "portiq:about",
-      "title": "PortIQ — Intelligent Portfolio Assistant",
-      "category": "portiq",
-      "content": "PortIQ (Intelligent Portfolio Assistant — Beyond the Résumé) runs 100% client-side in a dedicated Web Worker using a Rust and WebAssembly NLP and information retrieval engine. It performs text normalization, tokenization, stop-word filtering, synonym & Levenshtein fuzzy matching, intent classification, entity recognition, BM25 ranking, TF-IDF cosine similarity, confidence scoring, and session-scoped conversation context over the portfolio's build-time knowledge base.",
+      "id": "portiq:identity",
+      "title": "PortIQ — Kirusigan's AI Assistant",
+      "category": "portiq-identity",
+      "content": "I'm PortIQ, Kirusigan's AI Assistant (\"Beyond the Résumé.\"). Created by Kirusigan Thevarasa, I am A client-side intelligent portfolio assistant powered by a custom Rust and WebAssembly NLP and hybrid information-retrieval engine (not a generative LLM or external AI API). I can help you explore his professional background, projects, technical skills, education, certifications, and career interests.",
       "keywords": [
         "portiq",
+        "name",
+        "who are you",
+        "what are you",
+        "ai",
         "assistant",
+        "creator",
+        "created",
+        "built you"
+      ],
+      "related_entities": [
+        "portiq",
+        "kirusigan"
+      ],
+      "source_reference": "src/data/professionalProfile.ts#assistant",
+      "internal_url": "/projects/portiq",
+      "external_url": "https://kirusigan.vercel.app"
+    },
+    {
+      "id": "portiq:about",
+      "title": "PortIQ — Technical Architecture & Privacy",
+      "category": "portiq",
+      "content": "PortIQ compiles a custom Rust NLP and hybrid retrieval engine (normalizer, tokenizer, stop-word filter, synonym & Levenshtein fuzzy matcher, query router, BM25, TF-IDF cosine similarity, and session context) to WebAssembly and runs it inside a dedicated browser Web Worker over a build-time JSON knowledge base. All query processing runs 100% locally inside the visitor's browser Web Worker. No chat messages are transmitted to external servers or third-party AI APIs.",
+      "keywords": [
+        "portiq",
+        "architecture",
         "rust",
         "webassembly",
         "wasm",
+        "web worker",
         "bm25",
         "tfidf",
         "nlp",
-        "how does portiq work"
+        "privacy",
+        "how does portiq work",
+        "how do you work",
+        "technology"
       ],
       "related_entities": [
         "portiq",
@@ -2822,7 +2900,7 @@
         "webassembly"
       ],
       "source_reference": "rust/portiq-engine",
-      "internal_url": "/#home",
+      "internal_url": "/projects/portiq",
       "external_url": "https://kirusigan.vercel.app"
     }
   ]

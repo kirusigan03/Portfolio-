@@ -1,6 +1,8 @@
 export type PortiqIntent =
   | "greeting"
+  | "assistant_identity"
   | "professional_introduction"
+  | "project_collection"
   | "project_overview"
   | "project_features"
   | "project_architecture"
@@ -13,6 +15,8 @@ export type PortiqIntent =
   | "education"
   | "certifications"
   | "career_interests"
+  | "recruiter_strengths"
+  | "unprovided_info"
   | "project_comparison"
   | "technology_to_project_lookup"
   | "github_repository"

@@ -190,14 +190,16 @@ describe("Portfolio 2.0", () => {
     renderAt("/");
 
     const trigger = await screen.findByRole("button", {
-      name: /open portiq intelligent portfolio assistant/i,
+      name: /open portiq — kirusigan's ai assistant/i,
     });
     await user.click(trigger);
 
     const dialog = await screen.findByRole("dialog", {
-      name: /portiq intelligent portfolio assistant/i,
+      name: /portiq — kirusigan's ai assistant/i,
     });
-    const input = within(dialog).getByLabelText(/ask portiq a question/i);
+    expect(within(dialog).getByText(/^kirusigan's ai assistant$/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/beyond the résumé\./i)).toBeInTheDocument();
+    const input = within(dialog).getByLabelText(/ask me anything about kirusigan/i);
     await user.type(input, "What was your contribution to SwiftDrop?");
     await user.click(within(dialog).getByRole("button", { name: /send question to portiq/i }));
 
@@ -222,12 +224,12 @@ describe("Portfolio 2.0", () => {
     renderAt("/");
 
     const trigger = await screen.findByRole("button", {
-      name: /open portiq intelligent portfolio assistant/i,
+      name: /open portiq — kirusigan's ai assistant/i,
     });
     await user.click(trigger);
 
     const dialog = await screen.findByRole("dialog", {
-      name: /portiq intelligent portfolio assistant/i,
+      name: /portiq — kirusigan's ai assistant/i,
     });
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       /WebAssembly compile failed/i
@@ -254,13 +256,13 @@ describe("Portfolio 2.0", () => {
     });
 
     await user.click(
-      await screen.findByRole("button", { name: /open portiq intelligent portfolio assistant/i })
+      await screen.findByRole("button", { name: /open portiq — kirusigan's ai assistant/i })
     );
     const reopened = await screen.findByRole("dialog", {
-      name: /portiq intelligent portfolio assistant/i,
+      name: /portiq — kirusigan's ai assistant/i,
     });
     const xssPayload = "<script>window.__xss=true</script><img src=x onerror=alert(1)>";
-    await user.type(within(reopened).getByLabelText(/ask portiq a question/i), xssPayload);
+    await user.type(within(reopened).getByLabelText(/ask me anything about kirusigan/i), xssPayload);
     await user.click(within(reopened).getByRole("button", { name: /send question to portiq/i }));
 
     expect(await within(reopened).findByText(xssPayload)).toBeInTheDocument();

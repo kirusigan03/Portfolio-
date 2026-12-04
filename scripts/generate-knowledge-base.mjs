@@ -28,6 +28,7 @@ function makeEntryPlugin() {
 async function loadPortfolioData() {
   const entrySource = `
     export { PROFILE } from "./src/data/profile.ts";
+    export { PROFESSIONAL_PROFILE_SUPPLEMENT } from "./src/data/professionalProfile.ts";
     export { PROJECTS } from "./src/data/projects.ts";
     export { SKILL_CATEGORIES } from "./src/data/skills.ts";
     export { EDUCATION } from "./src/data/education.ts";
@@ -56,7 +57,14 @@ async function loadPortfolioData() {
   }
 }
 
-function buildDocuments({ PROFILE, PROJECTS, SKILL_CATEGORIES, EDUCATION, CERTIFICATIONS }) {
+function buildDocuments({
+  PROFILE,
+  PROFESSIONAL_PROFILE_SUPPLEMENT,
+  PROJECTS,
+  SKILL_CATEGORIES,
+  EDUCATION,
+  CERTIFICATIONS,
+}) {
   const docs = [];
 
   // 1. Profile & Professional Introduction
@@ -64,13 +72,19 @@ function buildDocuments({ PROFILE, PROJECTS, SKILL_CATEGORIES, EDUCATION, CERTIF
     id: "profile:intro",
     title: `${PROFILE.fullName} — ${PROFILE.title}`,
     category: "profile",
-    content: `${PROFILE.fullName} is a ${PROFILE.title} pursuing ${PROFILE.degree} at ${PROFILE.university}. Based in ${PROFILE.location}. ${PROFILE.availabilityLabel}. ${PROFILE.heroSummary}`,
+    content: `${PROFILE.fullName} is a ${PROFILE.title} pursuing a ${PROFILE.degree} at the ${PROFILE.university} (Intake 2023–Present), based in ${PROFILE.location}. ${PROFILE.heroSummary} ${PROFILE.availabilityLabel}.`,
     keywords: [
       "kirusigan",
       "thevarasa",
       "profile",
       "introduction",
+      "introduce",
+      "yourself",
+      "himself",
       "who is",
+      "owner",
+      "developer",
+      "background",
       "university of moratuwa",
       "internship",
       "software engineering",
@@ -96,6 +110,7 @@ function buildDocuments({ PROFILE, PROJECTS, SKILL_CATEGORIES, EDUCATION, CERTIF
       "about",
       "background",
       "interests",
+      "yourself",
       "full-stack",
       "enterprise",
       "microservices",
@@ -115,14 +130,65 @@ function buildDocuments({ PROFILE, PROJECTS, SKILL_CATEGORIES, EDUCATION, CERTIF
   });
 
   // 3. Career & Internship Objectives
+  const roleSummary = PROFESSIONAL_PROFILE_SUPPLEMENT.career.roleAlignments
+    .map((r) => `${r.roleTitle}: ${r.summary}`)
+    .join(" ");
   docs.push({
     id: "profile:career",
-    title: "Career Objectives & Internship Availability",
+    title: "Career Objectives & Desired Internship Roles",
     category: "career",
-    content: `${PROFILE.availabilityLabel}. Seeking a Software Engineering or DevOps internship where I can contribute to full-stack applications, distributed Java/Spring Boot microservices, containerized CI/CD workflows, and cloud-native systems while learning from experienced engineering teams.`,
-    keywords: ["career", "internship", "available", "hiring", "role", "software engineer", "devops", "objectives"],
+    content: `${PROFILE.availabilityLabel}. Desired roles: ${PROFESSIONAL_PROFILE_SUPPLEMENT.career.desiredRoles.join(", ")}. ${PROFESSIONAL_PROFILE_SUPPLEMENT.career.careerObjective} ${roleSummary}`,
+    keywords: [
+      "career",
+      "internship",
+      "intern",
+      "position",
+      "job",
+      "role",
+      "roles",
+      "available",
+      "hiring",
+      "hire",
+      "software engineer",
+      "software engineering",
+      "devops",
+      "objectives",
+      "goals",
+      "preferred",
+      "looking",
+      "want",
+    ],
     related_entities: ["internship", "software-engineering", "devops"],
-    source_reference: "src/data/profile.ts#availabilityLabel",
+    source_reference: "src/data/professionalProfile.ts#career",
+    internal_url: "/#about",
+    external_url: PROFILE.cvPath,
+  });
+
+  // 3b. Recruiter Strengths, Collaboration & Challenging Projects
+  docs.push({
+    id: "profile:strengths",
+    title: "Technical Strengths, Collaboration & Key Challenges",
+    category: "strengths",
+    content: `Key technical strengths: ${PROFESSIONAL_PROFILE_SUPPLEMENT.career.strengths.join(" ")} Team collaboration: ${PROFESSIONAL_PROFILE_SUPPLEMENT.career.teamCollaborationSummary} Most technically challenging projects: ${PROFESSIONAL_PROFILE_SUPPLEMENT.career.mostChallengingProjectsSummary}`,
+    keywords: [
+      "strengths",
+      "strong",
+      "hire",
+      "why hire",
+      "team",
+      "collaboration",
+      "challenging",
+      "hardest",
+      "complex",
+      "rest api",
+      "microservices",
+      "backend",
+      "frontend",
+      "cloud",
+      "devops",
+    ],
+    related_entities: ["kirusigan", "swiftdrop", "quizbattle-2", "devops", "software-engineering"],
+    source_reference: "src/data/professionalProfile.ts#career.strengths",
     internal_url: "/#about",
     external_url: PROFILE.cvPath,
   });
@@ -290,22 +356,57 @@ function buildDocuments({ PROFILE, PROJECTS, SKILL_CATEGORIES, EDUCATION, CERTIF
     });
   }
 
-  // 9. PortIQ Meta
+  // 9. PortIQ Identity & Technical Architecture
+  docs.push({
+    id: "portiq:identity",
+    title: `${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.name} — ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.subtitle}`,
+    category: "portiq-identity",
+    content: `I'm ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.name}, ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.subtitle} ("${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.tagline}"). Created by ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.creator}, I am ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.nature} I can help you explore his professional background, projects, technical skills, education, certifications, and career interests.`,
+    keywords: [
+      "portiq",
+      "name",
+      "who are you",
+      "what are you",
+      "ai",
+      "assistant",
+      "creator",
+      "created",
+      "built you",
+    ],
+    related_entities: ["portiq", "kirusigan"],
+    source_reference: "src/data/professionalProfile.ts#assistant",
+    internal_url: "/projects/portiq",
+    external_url: PROFILE.portfolioUrl,
+  });
+
   docs.push({
     id: "portiq:about",
-    title: "PortIQ — Intelligent Portfolio Assistant",
+    title: "PortIQ — Technical Architecture & Privacy",
     category: "portiq",
-    content:
-      "PortIQ (Intelligent Portfolio Assistant — Beyond the Résumé) runs 100% client-side in a dedicated Web Worker using a Rust and WebAssembly NLP and information retrieval engine. It performs text normalization, tokenization, stop-word filtering, synonym & Levenshtein fuzzy matching, intent classification, entity recognition, BM25 ranking, TF-IDF cosine similarity, confidence scoring, and session-scoped conversation context over the portfolio's build-time knowledge base.",
-    keywords: ["portiq", "assistant", "rust", "webassembly", "wasm", "bm25", "tfidf", "nlp", "how does portiq work"],
+    content: `${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.architectureSummary} ${PROFESSIONAL_PROFILE_SUPPLEMENT.assistant.privacyGuarantee}`,
+    keywords: [
+      "portiq",
+      "architecture",
+      "rust",
+      "webassembly",
+      "wasm",
+      "web worker",
+      "bm25",
+      "tfidf",
+      "nlp",
+      "privacy",
+      "how does portiq work",
+      "how do you work",
+      "technology",
+    ],
     related_entities: ["portiq", "rust", "webassembly"],
     source_reference: "rust/portiq-engine",
-    internal_url: "/#home",
+    internal_url: "/projects/portiq",
     external_url: PROFILE.portfolioUrl,
   });
 
   return {
-    version: "1.0.0",
+    version: "2.0.0",
     generatedAt: new Date().toISOString(),
     documentCount: docs.length,
     documents: docs,
