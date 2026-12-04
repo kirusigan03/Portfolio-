@@ -1,21 +1,35 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
-  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
     extend: {
       fontFamily: {
-        display: ["'Plus Jakarta Sans'", "sans-serif"],
-        body: ["Inter", "sans-serif"],
+        display: ["'Space Grotesk'", "system-ui", "sans-serif"],
+        body: ["'Inter'", "system-ui", "sans-serif"],
       },
       colors: {
-        accent: {
-          DEFAULT: "#6d5bf6",
-          dark: "#5844e0",
+        navy: {
+          50: "#f0f4fa",
+          100: "#dce5f2",
+          200: "#b9cbe6",
+          700: "#162a45",
+          800: "#0f1e33",
+          900: "#0b1526",
+          950: "#070d19",
         },
-      },
-      boxShadow: {
-        soft: "0 20px 45px -20px rgba(30, 20, 90, 0.18)",
+        brand: {
+          50: "#eff6ff",
+          100: "#dbeafe",
+          500: "#2563eb",
+          600: "#1d4ed8",
+          700: "#1e40af",
+        },
+        teal: {
+          400: "#2dd4bf",
+          500: "#14b8a6",
+          600: "#0d9488",
+        },
       },
     },
   },
