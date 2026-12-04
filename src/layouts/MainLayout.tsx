@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import type { ThemeMode } from "../types/portfolio";
 import { Footer } from "../components/common/Footer";
 import { Navbar } from "../components/common/Navbar";
+
+const PortiqAssistant = lazy(() => import("../components/portiq/PortiqAssistant"));
 
 interface MainLayoutProps {
   theme: ThemeMode;
@@ -23,6 +25,9 @@ export function MainLayout({ theme, setTheme, children }: MainLayoutProps) {
         {children}
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <PortiqAssistant />
+      </Suspense>
     </div>
   );
 }

@@ -1,0 +1,16 @@
+{
+  "name": "portiq-engine",
+  "type": "module",
+  "description": "PortIQ — Rust & WebAssembly Intelligent Portfolio Assistant NLP and hybrid retrieval engine",
+  "version": "0.1.0",
+  "files": [
+    "portiq_engine_bg.wasm",
+    "portiq_engine.js",
+    "portiq_engine.d.ts"
+  ],
+  "main": "portiq_engine.js",
+  "types": "portiq_engine.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
