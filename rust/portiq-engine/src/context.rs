@@ -35,7 +35,6 @@ impl ConversationContext {
                 | Intent::ContactInformation
                 | Intent::CvDownload
                 | Intent::PortiqExplanation
-                | Intent::TechnicalSkills
         );
 
         if !entities.projects.is_empty() || !entities.technologies.is_empty() || is_standalone_non_project {
@@ -52,6 +51,7 @@ impl ConversationContext {
                 | Intent::TechnicalChallenges
                 | Intent::ProjectFeatures
                 | Intent::TechnologyStack
+                | Intent::TechnicalSkills
                 | Intent::GithubRepository
                 | Intent::LiveDemo
         );

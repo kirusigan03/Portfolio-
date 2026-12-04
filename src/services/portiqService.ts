@@ -92,7 +92,7 @@ class PortiqChatService {
   }
 
   async ask(question: string): Promise<PortiqResponse> {
-    const trimmed = question.trim();
+    const trimmed = question.trim().slice(0, 500);
     if (!trimmed) {
       throw new Error("Please enter a question.");
     }

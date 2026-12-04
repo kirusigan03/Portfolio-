@@ -27,7 +27,7 @@ use crate::ranking::rank_documents;
 use crate::response::build_response;
 use crate::synonyms::resolve_tokens;
 use crate::tokenizer::tokenize_and_filter;
-use crate::types::{KnowledgeBase, PortiqResponse};
+use crate::types::{Intent, KnowledgeBase, PortiqResponse};
 
 pub struct EngineCore {
     index: KnowledgeIndex,
@@ -59,10 +59,13 @@ impl EngineCore {
         let (resolved_tokens, corrections) = resolve_tokens(&filtered_keywords, &normalized);
 
         let mut entities = recognize_entities(&resolved_tokens, corrections);
-        let (primary_intent, secondary_intents) =
+        let (mut primary_intent, secondary_intents) =
             classify_intents(&normalized, &resolved_tokens, &entities);
 
         let used_context = self.context.apply_context(primary_intent, &mut entities);
+        if used_context && primary_intent == Intent::TechnicalSkills {
+            primary_intent = Intent::TechnologyStack;
+        }
 
         // Expand retrieval query with resolved context entities when follow-up uses context
         let mut retrieval_terms = resolved_tokens;

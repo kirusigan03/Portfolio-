@@ -165,7 +165,7 @@ export default function PortiqAssistant() {
           role="dialog"
           aria-modal="false"
           aria-label="PortIQ Intelligent Portfolio Assistant"
-          className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[420px] z-50 flex flex-col max-h-[82vh] rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
+          className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-5 sm:right-5 sm:w-[420px] z-50 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[82dvh] rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden"
         >
           {/* Header */}
           <div className="px-4 py-3.5 bg-navy-900 dark:bg-navy-950 text-white border-b border-slate-800 flex items-center justify-between gap-2">
@@ -225,7 +225,7 @@ export default function PortiqAssistant() {
           <div
             ref={listRef}
             aria-live="polite"
-            className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50/70 dark:bg-navy-950/60"
+            className="flex-1 overflow-y-auto overscroll-contain p-3.5 space-y-3 bg-slate-50/70 dark:bg-navy-950/60"
           >
             {messages.map((msg) => {
               const isUser = msg.role === "user";
@@ -373,6 +373,7 @@ export default function PortiqAssistant() {
               ref={inputRef}
               id="portiq-input"
               type="text"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about projects, skills, CV..."

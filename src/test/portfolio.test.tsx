@@ -212,4 +212,62 @@ describe("Portfolio 2.0", () => {
     initSpy.mockRestore();
     askSpy.mockRestore();
   });
+
+  it("handles WASM initialization failures and escapes HTML/XSS safely in PortIQ", async () => {
+    const initSpy = vi
+      .spyOn(portiqService, "init")
+      .mockRejectedValueOnce(new Error("WebAssembly compile failed"));
+
+    const user = userEvent.setup();
+    renderAt("/");
+
+    const trigger = await screen.findByRole("button", {
+      name: /open portiq intelligent portfolio assistant/i,
+    });
+    await user.click(trigger);
+
+    const dialog = await screen.findByRole("dialog", {
+      name: /portiq intelligent portfolio assistant/i,
+    });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      /WebAssembly compile failed/i
+    );
+
+    // Close, re-open with working init, and verify XSS payload is rendered as safe text
+    await user.click(within(dialog).getByRole("button", { name: /close portiq assistant/i }));
+    initSpy.mockResolvedValue(65);
+    const askSpy = vi.spyOn(portiqService, "ask").mockResolvedValue({
+      answer: "I could not find a verified match in Kirusigan's portfolio knowledge base.",
+      details: null,
+      primary_intent: "unknown",
+      secondary_intents: [],
+      confidence: 0.18,
+      confidence_label: "low",
+      matched_projects: [],
+      matched_technologies: [],
+      references: [],
+      follow_up_suggestions: [],
+      used_context: false,
+      active_project: null,
+      active_technology: null,
+      processing_ms: 0.5,
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: /open portiq intelligent portfolio assistant/i })
+    );
+    const reopened = await screen.findByRole("dialog", {
+      name: /portiq intelligent portfolio assistant/i,
+    });
+    const xssPayload = "<script>window.__xss=true</script><img src=x onerror=alert(1)>";
+    await user.type(within(reopened).getByLabelText(/ask portiq a question/i), xssPayload);
+    await user.click(within(reopened).getByRole("button", { name: /send question to portiq/i }));
+
+    expect(await within(reopened).findByText(xssPayload)).toBeInTheDocument();
+    expect(reopened.querySelector("script")).toBeNull();
+    expect(reopened.querySelector("img")).toBeNull();
+
+    initSpy.mockRestore();
+    askSpy.mockRestore();
+  });
 });
